@@ -1020,10 +1020,12 @@ def chat():
         conv_title = append_message(owner_email, conv_id, 'user', user_message, is_crisis=False) or conv_title
         append_message(owner_email, conv_id, 'bot', bot_response, is_crisis=True)
         _append_history(sid, user_message, bot_response)
+        acked_list = session.get('heavy_ack', [])
         return jsonify({
             'response': bot_response,
             'is_crisis': True,
             'is_serious': True,
+            'needs_warning_ack': conv_id not in acked_list,
             'helplines': get_helplines(),
             'specialists': CAMPUS_SPECIALISTS,
             'meta': meta,
