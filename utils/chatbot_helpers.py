@@ -259,7 +259,7 @@ def _detect_active_provider():
             "configured": bool(gemini_key),
             "mode": "cloud",
             "provider": "gemini",
-            "model": os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite").strip(),
+            "model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip(),
             "label": "SOL (Live)",
         },
         "groq": {

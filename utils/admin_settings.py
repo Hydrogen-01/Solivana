@@ -20,7 +20,7 @@ DEFAULT_HELPLINES = [
 
 DEFAULT_SETTINGS = {
     "llm_provider": "auto",
-    "gemini_model": "gemini-2.5-flash-lite",
+    "gemini_model": "gemini-3.5-flash-lite",
     "groq_model": "llama-3.3-70b-versatile",
     "openrouter_model": "meta-llama/llama-3.3-70b-instruct:free",
     "openai_base_url": "https://api.openai.com/v1",
@@ -117,7 +117,7 @@ def get_public_llm_settings():
     api_keys = s.get("api_keys", {})
     return {
         "llm_provider": s.get("llm_provider", "auto"),
-        "gemini_model": s.get("gemini_model", "gemini-2.5-flash-lite"),
+        "gemini_model": s.get("gemini_model", "gemini-3.5-flash-lite"),
         "groq_model": s.get("groq_model", "llama-3.3-70b-versatile"),
         "openrouter_model": s.get("openrouter_model", "meta-llama/llama-3.3-70b-instruct:free"),
         "openai_base_url": s.get("openai_base_url", "https://api.openai.com/v1"),
