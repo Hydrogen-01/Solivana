@@ -213,13 +213,19 @@
       ? `<a href="javascript:if(history.length>1){history.back()}else{location.href='/'}" class="sv-btn-white sv-btn-back"><i class="fa-solid fa-xmark"></i> Close</a>`
       : `<a href="/switch-account" class="sv-btn-white" title="Switch account or sign out"><i class="fa-solid fa-right-left" style="font-size:0.72rem;"></i> Switch Account</a>`;
 
+    const fromSol = new URLSearchParams(window.location.search).get('from') === 'sol' ||
+                    (document.referrer && document.referrer.includes('chatbot'));
+    const backSolHtml = (fromSol && !isChatbotPage)
+      ? `<a href="/#sol-chat" class="sv-btn-white" style="background:#4F6367;color:#fff;border-color:#4F6367;" title="Return to SOL Chat"><i class="fa-solid fa-arrow-left" style="font-size:0.72rem;"></i> Back to SOL</a>`
+      : '';
+
     nav.innerHTML = `
       <a href="/" class="sv-brand">
         <img src="/static/images/logo.png" alt="Solivana">
         <span>Solivana</span>
       </a>
       <nav class="sv-pill-bar" aria-label="Page Navigation">${pillLinksHtml}</nav>
-      <div class="sv-actions">${rightHtml}</div>
+      <div class="sv-actions">${backSolHtml}${rightHtml}</div>
     `;
 
     // Remove legacy navbar/header if present (only top-level ones)
