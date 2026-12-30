@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us — Solivana</title>
+  <link rel="icon" type="image/png" href="/static/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .ct-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(60% 50% at 16% 14%, rgba(122, 158, 159, 0.30) 0%, transparent 62%),
+        radial-gradient(50% 45% at 86% 24%, rgba(224, 122, 95, 0.14) 0%, transparent 60%),
+        radial-gradient(55% 48% at 50% 90%, rgba(139, 168, 142, 0.22) 0%, transparent 65%),
+        linear-gradient(155deg, #F2F7F4 0%, #E6F0EC 50%, #F7F9F7 100%);
+    }
+
+    .ct-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .ct-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 34px;
+    }
+    .ct-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.80);
+      border: 1px solid rgba(79, 99, 103, 0.14);
+      color: #4F6367;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    body.solivana-inner .ct-header h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #2F3E42 !important;
+      margin-bottom: 8px;
+    }
+    .ct-header p {
+      color: #5E7074;
+      font-size: 0.96rem;
+      line-height: 1.56;
+    }
+
+    .ct-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 840px) {
+      .ct-grid { grid-template-columns: 1fr; }
+    }
+
+    .ct-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow: 0 16px 38px rgba(79, 99, 103, 0.10);
+    }
+    body.solivana-inner .ct-card h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #2F3E42 !important;
+      margin-bottom: 6px;
+    }
+    .ct-card .sub {
+      font-size: 0.85rem;
+      color: #5E7074;
+      margin-bottom: 18px;
+    }
+
+    .ct-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #4F6367;
+      margin: 12px 0 5px;
+    }
+    .ct-input, .ct-select, .ct-textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(79, 99, 103, 0.18);
+      background: #FFFFFF;
+      color: #2F3E42;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .ct-input:focus, .ct-select:focus, .ct-textarea:focus {
+      border-color: #7A9E9F;
+      box-shadow: 0 0 0 3px rgba(122, 158, 159, 0.16);
+    }
+    .ct-submit {
+      margin-top: 16px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: none;
+      background: #4F6367;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.16s ease, transform 0.16s ease;
+    }
+    .ct-submit:hover { background: #E07A5F; transform: translateY(-1px); }
+
+    .ct-alert {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      display: none;
+    }
+    .ct-alert.ok { background: #E6F2EC; color: #2F5D46; display: block; }
+    .ct-alert.err { background: #FDECE7; color: #B44830; display: block; }
+
+    .info-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px;
+      border-radius: 16px;
+      background: #F4F8F6;
+      margin-bottom: 12px;
+    }
+    .info-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: #4F6367;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79, 99, 103, 0.08);
+    }
+    .info-row strong {
+      font-size: 0.88rem;
+      color: #2F3E42;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .info-row span {
+      font-size: 0.8rem;
+      color: #5E7074;
+      line-height: 1.45;
+    }
+
+    .urgent-box {
+      background: #FFF5F1;
+      border: 1px solid rgba(224, 122, 95, 0.38);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .urgent-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .u-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #E07A5F;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .u-btn.alt { background: #4F6367; }
+
+    /* FAQ */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .faq-item {
+      background: rgba(255, 255, 255, 0.80);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      border-radius: 20px;
+      padding: 18px 20px;
+    }
+    .faq-item strong {
+      display: block;
+      font-size: 0.92rem;
+      color: #2F3E42;
+      margin-bottom: 6px;
+    }
+    .faq-item p {
+      font-size: 0.82rem;
+      color: #5E7074;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="ct-bg" aria-hidden="true"></div>
+  <nav class="navbar"></nav>
+
+  <main class="ct-main">
+    <div class="ct-header">
+      <div class="ct-eyebrow"><i class="fa-solid fa-envelope-open-text"></i> Contact &amp; Support</div>
+      <h1>We're here to hear you.</h1>
+      <p>Have a question, feedback, or need help connecting with campus counseling? Send a message to Team Kintsugi and our support team.</p>
+    </div>
+
+    <div class="ct-grid">
+      <section class="ct-card">
+        <h2>Send us a message</h2>
+        <p class="sub">Messages go straight to the portal administrators' inbox.</p>
+        <form onsubmit="submitContact(event)">
+          <label class="ct-label" for="cName">Your Name</label>
+          <input type="text" id="cName" class="ct-input" value="{{ user.name if user else '' }}" placeholder="e.g. Aarav Sharma" required>
+
+          <label class="ct-label" for="cEmail">Email Address</label>
+          <input type="email" id="cEmail" class="ct-input" value="{{ user.email if user else '' }}" placeholder="you@college.edu" required>
+
+          <label class="ct-label" for="cTopic">Topic</label>
+          <select id="cTopic" class="ct-select">
+            <option>General Support</option>
+            <option>Counseling &amp; Appointments</option>
+            <option>Technical Issue</option>
+            <option>Feedback / Suggestion</option>
+          </select>
+
+          <label class="ct-label" for="cMessage">Message</label>
+          <textarea id="cMessage" class="ct-textarea" rows="4" placeholder="How can we help?" required></textarea>
+
+          <button type="submit" class="ct-submit" id="ctSubmitBtn">
+            <i class="fa-solid fa-paper-plane"></i> Send Message
+          </button>
+          <div id="ctAlert" class="ct-alert"></div>
+        </form>
+      </section>
+
+      <aside class="ct-card">
+        <h2>Reach us directly</h2>
+        <p class="sub">Campus counseling &amp; Solivana team details.</p>
+
+        <div class="info-row">
+          <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
+          <div>
+            <strong>Campus Counseling Center</strong>
+            <span>Student Activity Building, Room 204<br>Mon–Fri · 9:00 AM – 5:00 PM</span>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-icon"><i class="fa-solid fa-people-group"></i></div>
+          <div>
+            <strong>Team Kintsugi</strong>
+            <span>Sudip Saha &amp; Supratim Banerjee<br>Solivana Wellness Portal</span>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-icon"><i class="fa-solid fa-comments"></i></div>
+          <div>
+            <strong>Prefer talking right now?</strong>
+            <span>SOL is available 24/7 for quiet, confidential first-aid support.</span>
+          </div>
+        </div>
+
+        <div class="urgent-box">
+          <strong style="font-size:0.86rem;color:#B44830;"><i class="fa-solid fa-shield-heart"></i> In immediate distress?</strong>
+          <div style="font-size:0.78rem;color:#5E4239;margin-top:3px;">Don't wait for an email reply — reach out right away.</div>
+          <div class="urgent-actions">
+            <a href="tel:14416" class="u-btn"><i class="fa-solid fa-phone"></i> 14416</a>
+            <a href="tel:112" class="u-btn"><i class="fa-solid fa-triangle-exclamation"></i> 112</a>
+            <a href="/doctors.html" class="u-btn alt"><i class="fa-solid fa-user-doctor"></i> Doctors</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="faq-grid">
+      <div class="faq-item">
+        <strong>Is my conversation with SOL private?</strong>
+        <p>Yes. Chat history is stored per account and never shared in the admin dashboard — admins only see anonymous usage counts.</p>
+      </div>
+      <div class="faq-item">
+        <strong>Can SOL replace a doctor or therapist?</strong>
+        <p>No. SOL offers calm first-aid support and coping tools, and automatically connects you to specialists and helplines for serious concerns.</p>
+      </div>
+      <div class="faq-item">
+        <strong>How do I book an appointment?</strong>
+        <p>Visit the Therapists page to pick a specialist and choose an online or in-person slot, or call them directly.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    async function submitContact(e) {
+      e.preventDefault();
+      const btn = document.getElementById('ctSubmitBtn');
+      const alertBox = document.getElementById('ctAlert');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Sending…';
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('cName').value.trim(),
+            email: document.getElementById('cEmail').value.trim(),
+            topic: document.getElementById('cTopic').value,
+            message: document.getElementById('cMessage').value.trim(),
+          }),
+        });
+        const data = await res.json();
+        alertBox.textContent = data.message || 'Sent!';
+        alertBox.className = 'ct-alert ' + (data.success ? 'ok' : 'err');
+        if (data.success) document.getElementById('cMessage').value = '';
+      } catch (err) {
+        alertBox.textContent = 'Could not send message right now.';
+        alertBox.className = 'ct-alert err';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Message';
+      }
+    }
+  </script>
+  <script src="/static/js/saathi-widget.js?v=7"></script>
+  <script src="script.js?v=7"></script>
+</body>
+</html>

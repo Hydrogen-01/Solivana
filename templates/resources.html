@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resources &amp; Helplines — Solivana</title>
+  <link rel="icon" type="image/png" href="/static/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .res-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(60% 50% at 15% 15%, rgba(122, 158, 159, 0.30) 0%, transparent 62%),
+        radial-gradient(50% 45% at 88% 20%, rgba(224, 122, 95, 0.14) 0%, transparent 60%),
+        radial-gradient(55% 48% at 50% 90%, rgba(139, 168, 142, 0.22) 0%, transparent 65%),
+        linear-gradient(155deg, #F2F7F4 0%, #E6F0EC 50%, #F7F9F7 100%);
+    }
+
+    .res-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .res-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 28px;
+    }
+    .res-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.80);
+      border: 1px solid rgba(79, 99, 103, 0.14);
+      color: #4F6367;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    body.solivana-inner .res-header h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #2F3E42 !important;
+      margin-bottom: 8px;
+    }
+    .res-header p {
+      color: #5E7074;
+      font-size: 0.96rem;
+      line-height: 1.56;
+    }
+
+    .quick-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 34px;
+    }
+    .res-pill-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(79, 99, 103, 0.18);
+      background: rgba(255, 255, 255, 0.86);
+      color: #3B4D51;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .res-pill-btn:hover { transform: translateY(-1px); background: #fff; }
+    .res-pill-btn.urgent {
+      background: #E07A5F;
+      color: #fff;
+      border-color: #E07A5F;
+    }
+    .res-pill-btn.primary {
+      background: #4F6367;
+      color: #fff;
+      border-color: #4F6367;
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #4F6367;
+    }
+
+    /* Helplines Grid */
+    .hl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+    .hl-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(224, 122, 95, 0.28);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 14px 32px rgba(79, 99, 103, 0.09);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hl-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 42px rgba(79, 99, 103, 0.14);
+    }
+    .hl-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FFF1EC;
+      color: #C45B40;
+      align-self: flex-start;
+    }
+    body.solivana-inner .hl-card h3 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #2F3E42 !important;
+      margin-top: 6px;
+    }
+    .hl-number {
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: #4F6367;
+      letter-spacing: 0.02em;
+      margin: 4px 0;
+    }
+    .hl-desc {
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: #5E7074;
+    }
+    .hl-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .hl-act {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(79, 99, 103, 0.18);
+      background: #FFFFFF;
+      color: #3B4D51;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .hl-act.call {
+      background: #E07A5F;
+      color: #fff;
+      border-color: #E07A5F;
+    }
+
+    /* Tools & Support Grid */
+    .res-tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+    .info-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 12px 28px rgba(79, 99, 103, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    body.solivana-inner .info-card h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #2F3E42 !important;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .info-card p, .info-card li {
+      font-size: 0.84rem;
+      line-height: 1.54;
+      color: #5E7074;
+    }
+    .info-card a.go-link {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #4F6367;
+      text-decoration: none;
+    }
+    .info-card a.go-link:hover { color: #E07A5F; }
+  </style>
+</head>
+<body>
+  <div class="res-bg" aria-hidden="true"></div>
+  <nav class="navbar"></nav>
+
+  <main class="res-main">
+    <div class="res-header">
+      <div class="res-eyebrow"><i class="fa-solid fa-life-ring"></i> Verified Support Directory</div>
+      <h1>Help is always within reach.</h1>
+      <p>Free, confidential 24/7 crisis helplines, campus counseling details, and self-guided tools — kept up to date directly by your portal administrators.</p>
+    </div>
+
+    <div class="quick-strip">
+      <a href="tel:14416" class="res-pill-btn urgent"><i class="fa-solid fa-phone"></i> Call Tele-MANAS 14416</a>
+      <a href="tel:112" class="res-pill-btn urgent"><i class="fa-solid fa-triangle-exclamation"></i> Emergency 112</a>
+      <a href="/doctors.html" class="res-pill-btn primary"><i class="fa-solid fa-user-doctor"></i> Book a Psychiatrist</a>
+      <button type="button" class="res-pill-btn" onclick="if(window.openSaathiPopup) window.openSaathiPopup();"><i class="fa-solid fa-comments"></i> Talk to SOL</button>
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-tag">1. 24/7 Crisis Helplines (Live from Admin)</span>
+      {% if is_admin %}
+      <a href="/admin" class="res-pill-btn" style="padding:6px 12px;font-size:0.76rem;"><i class="fa-solid fa-pen-to-square"></i> Manage Helplines</a>
+      {% endif %}
+    </div>
+    <div class="hl-grid">
+      {% for h in crisis_helplines %}
+      <div class="hl-card">
+        <div>
+          <span class="hl-badge"><i class="fa-solid fa-clock"></i> 24/7 Free Support</span>
+          <h3>{{ h.name }}</h3>
+          <div class="hl-number">{{ h.number }}</div>
+          <p class="hl-desc">{{ h.desc }}</p>
+        </div>
+        <div class="hl-actions">
+          <a href="tel:{{ h.tel }}" class="hl-act call"><i class="fa-solid fa-phone"></i> Call Now</a>
+          <button type="button" class="hl-act" onclick="copyNumber('{{ h.number }}', this)"><i class="fa-regular fa-copy"></i> Copy</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="sec-head">
+      <span class="sec-tag">2. Campus Care &amp; Grounding</span>
+    </div>
+    <div class="res-tools-grid">
+      <div class="info-card">
+        <h3><i class="fa-solid fa-building-columns" style="color:#7A9E9F;"></i> Campus Counseling Center</h3>
+        <p><strong>Hours:</strong> Mon–Fri, 9:00 AM – 5:00 PM<br><strong>Location:</strong> Student Activity Building, Room 204<br>Confidential walk-ins and scheduled appointments available.</p>
+        <a href="/doctors.html" class="go-link">View specialists &amp; book →</a>
+      </div>
+
+      <div class="info-card">
+        <h3><i class="fa-solid fa-hand-holding-heart" style="color:#E07A5F;"></i> 5-4-3-2-1 Grounding Reset</h3>
+        <ul style="padding-left:18px;">
+          <li><strong>5</strong> things you can see around you</li>
+          <li><strong>4</strong> things you can physically touch</li>
+          <li><strong>3</strong> gentle sounds you can hear</li>
+          <li><strong>2</strong> things you can smell</li>
+          <li><strong>1</strong> slow, steady exhale</li>
+        </ul>
+      </div>
+
+      <div class="info-card">
+        <h3><i class="fa-solid fa-spa" style="color:#8BA88E;"></i> Quick Solivana Tools</h3>
+        <p>Explore calm breathing, sleep soundscapes, private journaling, and curated mental wellness reads whenever you need a reset.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+          <a href="/meditation.html" class="go-link" style="padding:0;">Meditation</a> ·
+          <a href="/sleep.html" class="go-link" style="padding:0;">Sleep</a> ·
+          <a href="/asmr.html" class="go-link" style="padding:0;">ASMR</a> ·
+          <a href="/journal.html" class="go-link" style="padding:0;">Journal</a> ·
+          <a href="/ebook.html" class="go-link" style="padding:0;">Library</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function copyNumber(num, btn) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(num).then(() => {
+          const orig = btn.innerHTML;
+          btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+          setTimeout(() => { btn.innerHTML = orig; }, 1400);
+        }).catch(() => {});
+      }
+    }
+  </script>
+  <script src="/static/js/saathi-widget.js?v=7"></script>
+  <script src="script.js?v=7"></script>
+</body>
+</html>

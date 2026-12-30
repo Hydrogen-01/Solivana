@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Solivana — Team Kintsugi</title>
+  <link rel="icon" type="image/png" href="/static/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .ab-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(60% 50% at 18% 18%, rgba(122, 158, 159, 0.30) 0%, transparent 62%),
+        radial-gradient(50% 45% at 85% 24%, rgba(212, 175, 114, 0.20) 0%, transparent 60%),
+        radial-gradient(55% 48% at 50% 90%, rgba(139, 168, 142, 0.22) 0%, transparent 65%),
+        linear-gradient(155deg, #F3F8F5 0%, #E7F0EC 50%, #F7F9F7 100%);
+    }
+
+    .ab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 46px 24px 96px;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .ab-hero {
+      text-align: center;
+      max-width: 740px;
+      margin: 0 auto 44px;
+    }
+    .ab-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.80);
+      border: 1px solid rgba(186, 148, 86, 0.32);
+      color: #6B5630;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    body.solivana-inner .ab-hero h1 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #2F3E42 !important;
+      margin-bottom: 12px;
+      line-height: 1.16;
+    }
+    .ab-hero p {
+      color: #5E7074;
+      font-size: 1rem;
+      line-height: 1.66;
+    }
+
+    /* Kintsugi Quote Card */
+    .kintsugi-card {
+      background: linear-gradient(135deg, rgba(79, 99, 103, 0.92) 0%, rgba(122, 158, 159, 0.88) 100%);
+      color: #F7F9F7;
+      border-radius: 28px;
+      padding: 36px clamp(24px, 5vw, 48px);
+      margin-bottom: 38px;
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(79, 99, 103, 0.18);
+    }
+    .kintsugi-card blockquote {
+      font-family: 'Lora', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.15rem, 2.2vw, 1.48rem);
+      line-height: 1.6;
+      max-width: 720px;
+      margin: 0 auto 10px;
+    }
+    .kintsugi-card span {
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(247, 249, 247, 0.82);
+    }
+
+    .sec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #4F6367;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    /* Pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-bottom: 44px;
+    }
+    .pillar-card {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 12px 28px rgba(79, 99, 103, 0.08);
+    }
+    .pillar-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: #EAF2EE;
+      color: #4F6367;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+    }
+    body.solivana-inner .pillar-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2F3E42 !important;
+      margin-bottom: 6px;
+    }
+    .pillar-card p {
+      font-size: 0.84rem;
+      line-height: 1.52;
+      color: #5E7074;
+    }
+
+    /* Team Kintsugi Grid */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+      max-width: 720px;
+      margin: 0 auto 42px;
+    }
+    .team-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(186, 148, 86, 0.28);
+      border-radius: 26px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(79, 99, 103, 0.10);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .team-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 22px 46px rgba(79, 99, 103, 0.16);
+    }
+    .team-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, #4F6367 0%, #7A9E9F 70%, #D4AF72 100%);
+      color: #FFFFFF;
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(79, 99, 103, 0.22);
+    }
+    body.solivana-inner .team-card h3 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.28rem;
+      color: #2F3E42 !important;
+      margin-bottom: 4px;
+    }
+    .team-role {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #8B6E3D;
+      margin-bottom: 10px;
+    }
+    .team-card p {
+      font-size: 0.84rem;
+      line-height: 1.52;
+      color: #5E7074;
+    }
+
+    .quick-cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .ab-pill {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(79, 99, 103, 0.18);
+      background: rgba(255, 255, 255, 0.86);
+      color: #3B4D51;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .ab-pill.primary {
+      background: #4F6367;
+      color: #fff;
+      border-color: #4F6367;
+    }
+    .ab-pill.cta {
+      background: #E07A5F;
+      color: #fff;
+      border-color: #E07A5F;
+    }
+    .ab-pill:hover { transform: translateY(-1px); }
+  </style>
+</head>
+<body>
+  <div class="ab-bg" aria-hidden="true"></div>
+  <nav class="navbar"></nav>
+
+  <main class="ab-main">
+    <div class="ab-hero">
+      <div class="ab-eyebrow"><i class="fa-solid fa-seedling"></i> About Solivana · Team Kintsugi</div>
+      <h1>A quieter place to heal, breathe, and grow.</h1>
+      <p>Solivana is a student mental health sanctuary designed to make emotional support feel calm, private, and approachable — combining compassionate AI guidance (SOL), evidence-informed tools, and direct pathways to real human care.</p>
+    </div>
+
+    <div class="kintsugi-card">
+      <blockquote>“Kintsugi is the art of mending broken pottery with gold — reminding us that our struggles and healing are not flaws to hide, but part of what makes us resilient and whole.”</blockquote>
+      <span>Team Kintsugi · Philosophy Behind Solivana</span>
+    </div>
+
+    <div class="sec-tag">What Solivana Stands For</div>
+    <div class="pillars-grid">
+      <div class="pillar-card">
+        <div class="pillar-icon"><i class="fa-solid fa-lock"></i></div>
+        <h3>Privacy First</h3>
+        <p>Personal journals stay on your device, conversations are isolated per account, and admins only see anonymous platform counts.</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon"><i class="fa-solid fa-stethoscope"></i></div>
+        <h3>Safety &amp; Clinical Care</h3>
+        <p>SOL listens with steady empathy and immediately escalates heavy or crisis moments to verified psychiatrists and 24/7 helplines.</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon"><i class="fa-solid fa-spa"></i></div>
+        <h3>Low-Stress Design</h3>
+        <p>Soft sage, warm cream, and eye-care reading modes designed to lower visual overwhelm whenever you visit.</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+        <h3>Built for Students</h3>
+        <p>From exam nerves to sleepless nights, every feature is crafted around the real pressures of college life.</p>
+      </div>
+    </div>
+
+    <div class="sec-tag">Meet Team Kintsugi</div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">SS</div>
+        <h3>Sudip Saha</h3>
+        <div class="team-role">Team Kintsugi</div>
+        <p>Co-creator of Solivana, dedicated to building calm, thoughtful technology that supports student well-being.</p>
+      </div>
+
+      <div class="team-card">
+        <div class="team-avatar" style="background:linear-gradient(135deg,#617F80 0%,#8BA88E 65%,#D4AF72 100%);">SB</div>
+        <h3>Supratim Banerjee</h3>
+        <div class="team-role">Team Kintsugi</div>
+        <p>Co-creator of Solivana, passionate about accessible mental health awareness and meaningful user experiences.</p>
+      </div>
+    </div>
+
+    <div class="quick-cta-row">
+      <a href="/" class="ab-pill primary"><i class="fa-solid fa-house"></i> Explore Solivana</a>
+      <a href="/doctors.html" class="ab-pill"><i class="fa-solid fa-user-doctor"></i> Meet Our Doctors</a>
+      <a href="/resources.html" class="ab-pill"><i class="fa-solid fa-life-ring"></i> Resources &amp; Helplines</a>
+      <button type="button" class="ab-pill cta" onclick="if(window.openSaathiPopup) window.openSaathiPopup();"><i class="fa-solid fa-comments"></i> Talk to SOL</button>
+    </div>
+  </main>
+
+  <script src="/static/js/saathi-widget.js?v=7"></script>
+  <script src="script.js?v=7"></script>
+</body>
+</html>

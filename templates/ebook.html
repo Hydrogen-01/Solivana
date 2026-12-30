@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reading Library — Solivana</title>
+  <link rel="icon" type="image/png" href="/static/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .lib-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .lib-bg-img {
+      position: absolute;
+      inset: -26px;
+      background: url('/static/images/library-bg.jpg') center/cover no-repeat;
+      filter: blur(8px) brightness(0.76);
+      transform: scale(1.07);
+    }
+    .lib-bg-wash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(60% 48% at 50% 25%, rgba(224, 170, 110, 0.16) 0%, transparent 65%),
+        linear-gradient(180deg, rgba(22, 16, 12, 0.58) 0%, rgba(28, 21, 16, 0.72) 55%, rgba(16, 12, 9, 0.86) 100%);
+    }
+
+    body.solivana-inner .sv-shell-nav {
+      background: rgba(20, 15, 11, 0.54) !important;
+      border-bottom: 1px solid rgba(255, 232, 200, 0.12) !important;
+    }
+    body.solivana-inner .sv-brand { color: #F7EDE0 !important; }
+    body.solivana-inner .sv-pill-bar {
+      background: rgba(255, 240, 220, 0.10) !important;
+      border-color: rgba(255, 232, 200, 0.18) !important;
+    }
+    body.solivana-inner .sv-pill-bar a { color: rgba(247, 237, 224, 0.86) !important; }
+    body.solivana-inner .sv-pill-bar a.active {
+      background: rgba(122, 158, 159, 0.72) !important;
+      color: #FFFFFF !important;
+    }
+
+    .lib-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      color: #F4EAE0;
+    }
+
+    .lib-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 28px;
+    }
+    .lib-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 240, 220, 0.12);
+      border: 1px solid rgba(255, 232, 200, 0.22);
+      color: #F3DEC4;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      backdrop-filter: blur(8px);
+    }
+    body.solivana-inner .lib-main h1 {
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #FBF3E8 !important;
+      margin-bottom: 8px;
+      font-family: 'Lora', Georgia, serif;
+    }
+    .lib-header p {
+      color: rgba(244, 234, 224, 0.84);
+      font-size: 0.96rem;
+      line-height: 1.56;
+    }
+
+    .lib-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .genre-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .g-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 200, 0.22);
+      background: rgba(255, 240, 220, 0.10);
+      color: #F4EAE0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.16s ease;
+    }
+    .g-pill:hover { background: rgba(255, 240, 220, 0.22); }
+    .g-pill.active {
+      background: #E07A5F;
+      color: #fff;
+      border-color: #E07A5F;
+    }
+    .lib-search {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 200, 0.22);
+      background: rgba(20, 15, 11, 0.55);
+      color: #FBF3E8;
+      font-size: 0.84rem;
+      min-width: 220px;
+      outline: none;
+    }
+    .lib-search::placeholder { color: rgba(244, 234, 224, 0.58); }
+
+    /* Shelf Cards Grid */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .book-tile {
+      background: rgba(28, 21, 16, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 232, 200, 0.16);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.30);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .book-tile:hover {
+      transform: translateY(-5px);
+      border-color: rgba(224, 168, 120, 0.50);
+    }
+    .book-spine {
+      height: 6px;
+      width: 56px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .book-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .book-genre {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #E7CEB2;
+      background: rgba(255, 232, 200, 0.10);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .book-fav {
+      background: none;
+      border: none;
+      color: rgba(244, 234, 224, 0.55);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .book-fav.saved { color: #E07A5F; }
+    body.solivana-inner .book-tile h3 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.22rem;
+      font-weight: 600;
+      color: #FBF3E8 !important;
+      margin: 6px 0 4px;
+    }
+    .book-author {
+      font-size: 0.78rem;
+      color: #D8C2AA;
+      margin-bottom: 8px;
+    }
+    .book-desc {
+      font-size: 0.84rem;
+      line-height: 1.52;
+      color: rgba(244, 234, 224, 0.80);
+    }
+    .book-meta {
+      font-size: 0.74rem;
+      color: #D8C2AA;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .read-btn {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      background: #7A9E9F;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.16s ease;
+    }
+    .read-btn:hover { background: #E07A5F; }
+
+    /* Fullscreen Reader Modal */
+    .reader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(12, 9, 7, 0.72);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .reader-overlay.open { display: flex; }
+
+    .reader-box {
+      width: 100%;
+      max-width: 860px;
+      height: min(88vh, 760px);
+      border-radius: 26px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #FAF5EB;
+      color: #2E2720;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.48);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    /* Reading Mode Enabled (Warm dim yellowish eye-protection tone) */
+    .reader-box.reading-mode {
+      background: #F3E5BE;
+      color: #3B3120;
+    }
+    .reader-box.reading-mode .reader-head,
+    .reader-box.reading-mode .reader-foot {
+      background: #E8D5A6;
+      border-color: rgba(88, 70, 38, 0.18);
+      color: #3B3120;
+    }
+    .reader-box.reading-mode .reader-body {
+      background: #F3E5BE;
+      color: #3B3120;
+      filter: sepia(0.12);
+    }
+    .reader-box.reading-mode .r-btn {
+      background: rgba(255, 248, 224, 0.65);
+      color: #3B3120;
+      border-color: rgba(88, 70, 38, 0.24);
+    }
+    .reader-box.reading-mode .r-btn.active {
+      background: #7A5F33;
+      border-color: #7A5F33;
+      color: #FFF8E6;
+    }
+    body.solivana-inner .reader-box.reading-mode h2 { color: #2E2416 !important; }
+
+    .reader-head {
+      padding: 14px 20px;
+      background: #F1E8D8;
+      border-bottom: 1px solid rgba(90, 74, 58, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .reader-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .r-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(90, 74, 58, 0.20);
+      background: rgba(255, 255, 255, 0.78);
+      color: #3A3229;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .r-btn.active {
+      background: #4F6367;
+      color: #fff;
+      border-color: #4F6367;
+    }
+
+    .reader-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 36px clamp(24px, 6vw, 68px);
+      font-family: 'Lora', Georgia, serif;
+      line-height: 1.85;
+      font-size: 1.06rem;
+    }
+    body.solivana-inner .reader-body h2 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.65rem;
+      margin-bottom: 18px;
+      color: #2E2720 !important;
+    }
+    .reader-body p {
+      margin-bottom: 16px;
+    }
+
+    .reader-progress {
+      height: 4px;
+      background: rgba(122, 158, 159, 0.22);
+    }
+    .reader-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #E07A5F;
+      transition: width 0.25s ease;
+    }
+
+    .reader-foot {
+      padding: 12px 20px;
+      background: #F1E8D8;
+      border-top: 1px solid rgba(90, 74, 58, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="lib-bg" aria-hidden="true">
+    <div class="lib-bg-img"></div>
+    <div class="lib-bg-wash"></div>
+  </div>
+  <nav class="navbar"></nav>
+
+  <main class="lib-main">
+    <div class="lib-header">
+      <div class="lib-eyebrow"><i class="fa-solid fa-book-open"></i> Solivana Reading Library</div>
+      <h1>Quiet reads for a clearer mind.</h1>
+      <p>Choose a book by genre, enable warm Reading Mode, turn on gentle library ambient rain, and pick up right where you left off.</p>
+    </div>
+
+    <div class="lib-controls">
+      <div class="genre-row" id="genreRow"></div>
+      <input type="text" id="bookSearch" class="lib-search" placeholder="Search titles or authors…" oninput="renderShelf()">
+    </div>
+
+    <div class="books-grid" id="booksGrid"></div>
+  </main>
+
+  <!-- In-Page E-Book Reader -->
+  <div class="reader-overlay" id="readerOverlay" onclick="if(event.target===this) closeReader()">
+    <div class="reader-box" id="readerBox">
+      <div class="reader-head">
+        <div>
+          <strong id="rBookTitle" style="font-size:0.95rem;">Book</strong>
+          <div id="rChapterMeta" style="font-size:0.72rem;opacity:0.75;">Chapter 1</div>
+        </div>
+        <div class="reader-tools">
+          <button type="button" class="r-btn" id="rModeBtn" onclick="toggleReadingMode()"><i class="fa-solid fa-moon"></i> Reading Mode: Off</button>
+          <button type="button" class="r-btn" id="rAmbBtn" onclick="toggleReaderAmbient()"><i class="fa-solid fa-cloud-rain"></i> Ambient: Off</button>
+          <input type="range" id="rAmbVol" min="0" max="100" value="40" style="width:64px;accent-color:#7A9E9F;" oninput="setReaderAmbVol(this.value)" title="Ambient volume">
+          <button type="button" class="r-btn" onclick="changeFont(-1)">A-</button>
+          <button type="button" class="r-btn" onclick="changeFont(1)">A+</button>
+          <button type="button" class="r-btn" onclick="closeReader()"><i class="fa-solid fa-xmark"></i> Close</button>
+        </div>
+      </div>
+      <div class="reader-progress"><div class="reader-progress-fill" id="rProgress"></div></div>
+      <div class="reader-body" id="readerBody"></div>
+      <div class="reader-foot">
+        <button type="button" class="r-btn" id="prevChBtn" onclick="stepChapter(-1)"><i class="fa-solid fa-arrow-left"></i> Previous</button>
+        <span id="rPageCount">1 / 3</span>
+        <button type="button" class="r-btn active" id="nextChBtn" onclick="stepChapter(1)">Next <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BOOKS = [
+      {
+        id: 'quiet-mind',
+        title: 'The Quiet Mind',
+        author: 'Solivana Editorial',
+        genre: 'Anxiety & Calm',
+        color: '#7A9E9F',
+        minutes: 8,
+        desc: 'Short, practical chapters on loosening the grip of overthinking loops and finding steady ground.',
+        chapters: [
+          { title: 'Chapter 1 · Why Thoughts Loop', paras: [
+            'Overthinking rarely happens because you are weak or careless. It usually begins as an exhausted mind trying desperately to predict and prevent discomfort.',
+            'When anxiety rises, your attention narrows onto worst-case stories. Naming the loop out loud — “my mind is rehearsing danger again” — gently creates a thin layer of distance between you and the thought.'
+          ]},
+          { title: 'Chapter 2 · The 90-Second Wave', paras: [
+            'Physiological surges of stress — a tight chest, a racing pulse, a warm face — peak and subside in roughly ninety seconds if we stop feeding them new alarming thoughts.',
+            'Pause, drop your shoulders, and lengthen your exhale by two counts. You are not trying to erase anxiety instantly; you are simply letting the wave pass without fighting it.'
+          ]},
+          { title: 'Chapter 3 · One Concrete Next Step', paras: [
+            'Clarity almost never arrives from thinking harder. It returns after taking one small, manageable action in the physical world: drinking water, opening the notebook, or sending a short honest text.',
+            'When everything feels urgent, ask: what is the smallest kind step available in the next ten minutes?'
+          ]},
+        ],
+      },
+      {
+        id: 'small-habits',
+        title: 'Small Habits, Steady Days',
+        author: 'Solivana Editorial',
+        genre: 'Self-Growth',
+        color: '#8BA88E',
+        minutes: 7,
+        desc: 'Building gentle routines for focus, energy, and consistency without perfectionism or burnout.',
+        chapters: [
+          { title: 'Chapter 1 · Lower the Starting Bar', paras: [
+            'Consistency beats intensity every time. On heavy days, reading two pages or taking a five-minute walk keeps the promise to yourself alive without draining what little energy remains.',
+            'Shrink your starting step until it feels almost too easy to skip.'
+          ]},
+          { title: 'Chapter 2 · Protect Your Attention', paras: [
+            'Attention is a finite daily budget. Constant notifications fragment your focus and quietly elevate stress hormones even when you are resting.',
+            'Try keeping the first twenty minutes of your morning free from social feeds — let your mind wake up at its own human pace.'
+          ]},
+          { title: 'Chapter 3 · Review Without Harshness', paras: [
+            'Self-criticism feels productive in the moment, yet research consistently shows that calm curiosity builds far stronger habits than shame.',
+            'End the day with one honest question: what worked today, even slightly?'
+          ]},
+        ],
+      },
+      {
+        id: 'rest-without-guilt',
+        title: 'Rest Without Guilt',
+        author: 'Solivana Editorial',
+        genre: 'Sleep',
+        color: '#4F6367',
+        minutes: 6,
+        desc: 'Unlearning hustle guilt and designing an evening wind-down that actually restores your nervous system.',
+        chapters: [
+          { title: 'Chapter 1 · Rest Is Not a Reward', paras: [
+            'Rest is not something you earn only after completing an impossible checklist. It is the biological foundation that allows memory, mood, and focus to exist at all.',
+            'Treat sleep as maintenance for a mind you care about — not lost productivity.'
+          ]},
+          { title: 'Chapter 2 · Signaling Safety at Night', paras: [
+            'Dim lights, a cooler room, and gentle sound tell the brain that the active part of the day is closing. Even thirty minutes of calmer rhythm lowers nighttime cortisol.',
+            'Keep a notepad beside your bed to park tomorrow’s reminders so your mind does not have to guard them overnight.'
+          ]},
+        ],
+      },
+      {
+        id: 'grounded-exams',
+        title: 'Staying Grounded Through Exams',
+        author: 'Campus Care Series',
+        genre: 'Student Resilience',
+        color: '#E07A5F',
+        minutes: 7,
+        desc: 'Calm strategies for exam anxiety, academic pressure, and remembering your worth beyond grades.',
+        chapters: [
+          { title: 'Chapter 1 · You Are Not Your GPA', paras: [
+            'Academic seasons have a way of shrinking the whole horizon down to a single score. Stepping back to remember your relationships, curiosity, and character restores proportion.',
+            'Grades measure a snapshot of preparation on one day — never your full value as a person.'
+          ]},
+          { title: 'Chapter 2 · Sustainable Study Blocks', paras: [
+            'Studying for 45 focused minutes followed by a genuine 10-minute screen-free break retains far more than pushing blindly for four exhausted hours.',
+            'Stand up, stretch your neck, and look at something far away to reset tired eyes.'
+          ]},
+          { title: 'Chapter 3 · Asking Early Helps', paras: [
+            'Reaching out to a professor, friend, or campus counselor before stress snowballs is a sign of maturity, not failure. You never have to carry a hard semester alone.'
+          ]},
+        ],
+      },
+      {
+        id: 'stillness-ordinary',
+        title: 'Stillness in Ordinary Moments',
+        author: 'Solivana Editorial',
+        genre: 'Mindfulness',
+        color: '#6D8E8F',
+        minutes: 5,
+        desc: 'Simple ways to practice presence while walking to class, drinking tea, or pausing between tasks.',
+        chapters: [
+          { title: 'Chapter 1 · Micro-Moments of Presence', paras: [
+            'Mindfulness does not require an hour on a cushion. Feeling the warmth of a cup in your hands or the breeze on your face between lectures counts just as much.',
+            'Each brief return to the senses interrupts autopilot and gives your nervous system a quiet breath.'
+          ]},
+          { title: 'Chapter 2 · Listening Without Fixing', paras: [
+            'When a feeling arises — sadness, irritation, nervousness — try simply noticing where it sits in your body before rushing to explain or fix it.',
+            'Curiosity softens tension far faster than resistance.'
+          ]},
+        ],
+      },
+      {
+        id: 'letters-perspective',
+        title: 'Letters on Calm & Perspective',
+        author: 'Timeless Reflections',
+        genre: 'Philosophy',
+        color: '#9C7F63',
+        minutes: 6,
+        desc: 'Quiet reflections inspired by classical thinkers on patience, control, and inner steadiness.',
+        chapters: [
+          { title: 'Chapter 1 · What Belongs to You', paras: [
+            'Much of our distress grows from gripping outcomes outside our control while neglecting the small choices directly in front of us.',
+            'Your effort, honesty, kindness, and rest belong to you. Let the rest unfold at its own pace.'
+          ]},
+          { title: 'Chapter 2 · Suffering Twice', paras: [
+            'We often endure a hard moment twice: once in anxious anticipation, and only once in reality. Gently returning to today saves immense emotional strength.'
+          ]},
+        ],
+      },
+    ];
+
+    let activeGenre = 'All';
+    let favs = [];
+    let bookmarks = {};
+    let activeBook = null;
+    let activeCh = 0;
+    let readingMode = false;
+    let readerFontPx = 17;
+    let ambPlaying = false;
+    let ambAudio = null;
+
+    try { favs = JSON.parse(localStorage.getItem('solivanaBookFavs') || '[]'); } catch (e) {}
+    try { bookmarks = JSON.parse(localStorage.getItem('solivanaBookMarks') || '{}'); } catch (e) {}
+
+    // Native HTML5 ambient rain blob for reader (works reliably on Safari/Chrome)
+    function makeAmbientRain() {
+      const sr = 22050, n = sr * 4;
+      const buf = new ArrayBuffer(44 + n * 2);
+      const v = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE');
+      ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+      v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      ws(36, 'data'); v.setUint32(40, n * 2, true);
+      let last = 0;
+      for (let i = 0; i < n; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.10 * w) / 1.10;
+        const fade = Math.min(1, i / 400, (n - 1 - i) / 400);
+        const s = Math.max(-0.9, Math.min(0.9, (last * 1.9 + w * 0.05) * fade));
+        v.setInt16(44 + i * 2, s * 32767, true);
+      }
+      const a = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+      a.loop = true;
+      a.volume = 0.4;
+      return a;
+    }
+
+    function toggleReaderAmbient() {
+      if (!ambAudio) ambAudio = makeAmbientRain();
+      ambPlaying = !ambPlaying;
+      const btn = document.getElementById('rAmbBtn');
+      if (ambPlaying) {
+        ambAudio.volume = Number(document.getElementById('rAmbVol').value) / 100;
+        ambAudio.play().catch(() => {});
+        btn.classList.add('active');
+        btn.innerHTML = '<i class="fa-solid fa-cloud-rain"></i> Ambient: On';
+      } else {
+        ambAudio.pause();
+        btn.classList.remove('active');
+        btn.innerHTML = '<i class="fa-solid fa-cloud-rain"></i> Ambient: Off';
+      }
+    }
+
+    function setReaderAmbVol(val) {
+      if (!ambAudio) return;
+      ambAudio.volume = Number(val) / 100;
+    }
+
+    function toggleReadingMode() {
+      readingMode = !readingMode;
+      document.getElementById('readerBox').classList.toggle('reading-mode', readingMode);
+      const btn = document.getElementById('rModeBtn');
+      btn.classList.toggle('active', readingMode);
+      btn.innerHTML = readingMode
+        ? '<i class="fa-solid fa-moon"></i> Reading Mode: On'
+        : '<i class="fa-solid fa-sun"></i> Reading Mode: Off';
+    }
+
+    function changeFont(delta) {
+      readerFontPx = Math.max(14, Math.min(24, readerFontPx + delta * 2));
+      document.getElementById('readerBody').style.fontSize = readerFontPx + 'px';
+    }
+
+    function renderGenres() {
+      const genres = ['All', 'Saved', ...new Set(BOOKS.map(b => b.genre))];
+      document.getElementById('genreRow').innerHTML = genres.map(g =>
+        `<button type="button" class="g-pill ${g === activeGenre ? 'active' : ''}" onclick="setGenre('${g.replace(/'/g, "\\'")}')">${g}</button>`
+      ).join('');
+    }
+
+    function setGenre(g) {
+      activeGenre = g;
+      renderGenres();
+      renderShelf();
+    }
+
+    function toggleFav(id) {
+      if (favs.includes(id)) favs = favs.filter(x => x !== id);
+      else favs.push(id);
+      try { localStorage.setItem('solivanaBookFavs', JSON.stringify(favs)); } catch (e) {}
+      renderShelf();
+    }
+
+    function renderShelf() {
+      const q = (document.getElementById('bookSearch').value || '').toLowerCase().trim();
+      const filtered = BOOKS.filter(b => {
+        const mg = activeGenre === 'All' ? true : (activeGenre === 'Saved' ? favs.includes(b.id) : b.genre === activeGenre);
+        const mq = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.desc.toLowerCase().includes(q);
+        return mg && mq;
+      });
+      const grid = document.getElementById('booksGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="color:#F4EAE0;">No matching books found.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(b => {
+        const saved = favs.includes(b.id);
+        const hasMark = typeof bookmarks[b.id] === 'number' && bookmarks[b.id] > 0;
+        return `
+          <div class="book-tile">
+            <div>
+              <div class="book-spine" style="background:${b.color};"></div>
+              <div class="book-top">
+                <span class="book-genre">${b.genre}</span>
+                <button type="button" class="book-fav ${saved ? 'saved' : ''}" onclick="toggleFav('${b.id}')" title="Save to reading list">
+                  <i class="${saved ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                </button>
+              </div>
+              <h3>${b.title}</h3>
+              <div class="book-author">${b.author}</div>
+              <div class="book-desc">${b.desc}</div>
+            </div>
+            <div>
+              <div class="book-meta" style="margin-bottom:10px;">
+                <span><i class="fa-regular fa-clock"></i> ${b.minutes} min read</span>
+                <span>${b.chapters.length} chapters</span>
+              </div>
+              <button type="button" class="read-btn" onclick="openBook('${b.id}')">
+                <i class="fa-solid fa-book-open"></i> ${hasMark ? 'Resume Reading' : 'Read Book'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openBook(id) {
+      activeBook = BOOKS.find(b => b.id === id);
+      if (!activeBook) return;
+      activeCh = Math.min(bookmarks[id] || 0, activeBook.chapters.length - 1);
+      document.getElementById('rBookTitle').textContent = activeBook.title;
+      document.getElementById('readerOverlay').classList.add('open');
+      document.documentElement.style.overflow = 'hidden';
+      renderChapter();
+    }
+
+    function renderChapter() {
+      if (!activeBook) return;
+      const ch = activeBook.chapters[activeCh];
+      document.getElementById('rChapterMeta').textContent = ch.title;
+      document.getElementById('readerBody').innerHTML =
+        `<h2>${ch.title}</h2>` + ch.paras.map(p => `<p>${p}</p>`).join('');
+      document.getElementById('readerBody').scrollTop = 0;
+      document.getElementById('rPageCount').textContent = `${activeCh + 1} / ${activeBook.chapters.length}`;
+      document.getElementById('rProgress').style.width = `${((activeCh + 1) / activeBook.chapters.length) * 100}%`;
+      document.getElementById('prevChBtn').disabled = activeCh <= 0;
+      document.getElementById('nextChBtn').disabled = activeCh >= activeBook.chapters.length - 1;
+      bookmarks[activeBook.id] = activeCh;
+      try { localStorage.setItem('solivanaBookMarks', JSON.stringify(bookmarks)); } catch (e) {}
+    }
+
+    function stepChapter(dir) {
+      if (!activeBook) return;
+      const next = activeCh + dir;
+      if (next < 0 || next >= activeBook.chapters.length) return;
+      activeCh = next;
+      renderChapter();
+    }
+
+    function closeReader() {
+      document.getElementById('readerOverlay').classList.remove('open');
+      document.documentElement.style.overflow = '';
+      if (ambAudio && ambPlaying) toggleReaderAmbient();
+      renderShelf();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeReader();
+    });
+
+    renderGenres();
+    renderShelf();
+  </script>
+  <script src="/static/js/saathi-widget.js?v=7"></script>
+  <script src="script.js?v=7"></script>
+</body>
+</html>

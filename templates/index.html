@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solivana — Care for Your Mind</title>
+  <link rel="icon" type="image/png" href="/static/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Reset any legacy header teal background from style.css */
+    body.home-editorial {
+      padding-top: 0 !important;
+      margin: 0 !important;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+      background: #F7F9F7 !important;
+      color: #2F3E42 !important;
+      overflow-x: hidden;
+    }
+
+    /* UNIFIED FROSTED NAVBAR (exact match with every inner page!) */
+    header.unified-nav {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 900 !important;
+      padding: 14px clamp(18px, 4vw, 48px) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 14px !important;
+      background: rgba(242, 247, 244, 0.78) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      border-bottom: 1px solid rgba(79, 99, 103, 0.08) !important;
+      box-shadow: none !important;
+      width: 100% !important;
+      border-radius: 0 !important;
+    }
+    .u-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #3B4D51;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    .u-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      object-fit: cover;
+      box-shadow: 0 3px 12px rgba(79, 99, 103, 0.14);
+    }
+    .u-pill-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.70);
+      border: 1px solid rgba(79, 99, 103, 0.12);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .u-pill-bar a {
+      color: #4F6367;
+      text-decoration: none;
+      font-size: 0.80rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, color 0.2s ease;
+    }
+    .u-pill-bar a:hover {
+      background: rgba(122, 158, 159, 0.18);
+      color: #2F3E42;
+      transform: translateY(-1px);
+    }
+    .u-pill-bar a.active {
+      background: #4F6367;
+      color: #F7F9F7;
+      box-shadow: 0 4px 12px rgba(79, 99, 103, 0.22);
+    }
+    .u-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .u-btn-white {
+      background: #FFFFFF;
+      color: #3B4D51;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(79, 99, 103, 0.14);
+      box-shadow: 0 3px 12px rgba(79, 99, 103, 0.08);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .u-btn-white:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(79, 99, 103, 0.14);
+    }
+    .u-btn-admin {
+      background: rgba(79, 99, 103, 0.12);
+      color: #3B4D51;
+    }
+    @media (max-width: 960px) { .u-pill-bar { display: none; } }
+
+    .editorial-announcement {
+      background: #4F6367;
+      color: #F7F9F7;
+      text-align: center;
+      padding: 8px 18px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    /* Full-bleed atmospheric aura hero */
+    .aura-hero {
+      position: relative;
+      min-height: 76vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(36px, 6vh, 64px) clamp(24px, 5vw, 64px) clamp(32px, 5vh, 52px);
+      background:
+        radial-gradient(120% 95% at 18% 12%, #B9CECD 0%, transparent 56%),
+        radial-gradient(100% 90% at 88% 18%, #C9D8D2 0%, transparent 54%),
+        radial-gradient(95% 80% at 78% 86%, #E5CBBF 0%, transparent 58%),
+        linear-gradient(160deg, #9BB3B4 0%, #8FA9A4 42%, #C9C3BE 100%);
+    }
+    .aura-figure {
+      position: absolute;
+      left: 50%;
+      bottom: -10%;
+      transform: translateX(-50%);
+      width: min(680px, 86vw);
+      height: min(600px, 78vh);
+      pointer-events: none;
+      z-index: 1;
+      animation: calmBreathe 9s ease-in-out infinite;
+    }
+    .aura-shoulders {
+      position: absolute;
+      left: 50%;
+      bottom: -4%;
+      transform: translateX(-50%);
+      width: 68%;
+      height: 62%;
+      border-radius: 52% 48% 0 0 / 68% 68% 0 0;
+      background: radial-gradient(ellipse at 32% 45%, rgba(79, 99, 103, 0.78) 0%, rgba(122, 158, 159, 0.56) 52%, transparent 100%);
+      filter: blur(28px);
+    }
+    .aura-head {
+      position: absolute;
+      left: 50%;
+      top: 12%;
+      transform: translateX(-48%);
+      width: 31%;
+      height: 44%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 64% 44%, #F7F9F7 0%, #FFE6C7 22%, #E07A5F 48%, rgba(122, 158, 159, 0.55) 78%, transparent 100%);
+      filter: blur(22px);
+    }
+    .aura-glow-core {
+      position: absolute;
+      left: 54%;
+      top: 22%;
+      transform: translateX(-50%);
+      width: 24%;
+      height: 30%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 245, 224, 0.95) 0%, rgba(244, 180, 128, 0.85) 38%, rgba(224, 122, 95, 0.65) 68%, transparent 100%);
+      filter: blur(18px);
+    }
+    @keyframes calmBreathe {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.032) translateY(-6px); }
+    }
+
+    .hero-headline {
+      position: relative;
+      z-index: 5;
+      font-size: clamp(3.1rem, 7vw, 5.8rem);
+      font-weight: 500;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      color: #F7F9F7;
+      text-shadow: 0 6px 32px rgba(79, 99, 103, 0.16);
+      max-width: 640px;
+    }
+    .hero-bottom-row {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: clamp(40px, 10vh, 100px);
+    }
+    .hero-copy {
+      max-width: 410px;
+      font-size: 0.95rem;
+      line-height: 1.56;
+      color: rgba(247, 249, 247, 0.95);
+      text-shadow: 0 2px 14px rgba(79, 99, 103, 0.22);
+      margin-bottom: 18px;
+    }
+    .cta-split-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFFFFF;
+      color: #2F3E42;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 6px 6px 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(79, 99, 103, 0.2);
+      transition: transform 0.2s ease;
+    }
+    .cta-split-pill:hover { transform: translateY(-2px); }
+    .cta-arrow-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #4F6367;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cta-split-pill:hover .cta-arrow-circle { background: #E07A5F; }
+    .cta-ghost-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 249, 247, 0.55);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      backdrop-filter: blur(8px);
+    }
+    .hero-side-stat {
+      text-align: right;
+      color: #F7F9F7;
+      text-shadow: 0 2px 16px rgba(79, 99, 103, 0.22);
+    }
+    .hero-side-stat h3 { font-size: 1.2rem; font-weight: 500; line-height: 1.2; margin-bottom: 6px; }
+    .hero-side-meta { font-size: 0.8rem; opacity: 0.9; display: inline-flex; align-items: center; gap: 7px; }
+    .hero-side-dot { width: 8px; height: 8px; border-radius: 50%; background: #E07A5F; }
+
+    /* ================= SANCTUARY WORKSPACE ================= */
+    .home-body {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 56px 24px 80px;
+    }
+
+    /* GOOGLE-STYLE SOLIVANA SEARCH */
+    .g-search-section {
+      text-align: center;
+      margin-bottom: 48px;
+      position: relative;
+    }
+    .g-search-brand {
+      font-family: 'Lora', Georgia, serif;
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+      font-weight: 600;
+      color: #3B4D51;
+      margin-bottom: 6px;
+    }
+    .g-search-sub {
+      font-size: 0.9rem;
+      color: #5E7074;
+      margin-bottom: 20px;
+    }
+    .g-search-wrap {
+      position: relative;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .g-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 1px solid rgba(79, 99, 103, 0.16);
+      border-radius: 999px;
+      padding: 8px 10px 8px 20px;
+      box-shadow: 0 12px 34px rgba(79, 99, 103, 0.09);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .g-search-bar:focus-within {
+      border-color: #7A9E9F;
+      box-shadow: 0 16px 40px rgba(79, 99, 103, 0.15);
+    }
+    .g-search-bar i.search-ico {
+      color: #7A9E9F;
+      font-size: 1rem;
+    }
+    .g-search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 0.98rem;
+      color: #2F3E42;
+      padding: 8px 0;
+    }
+    .g-ask-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      background: #4F6367;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease;
+    }
+    .g-ask-btn:hover { background: #E07A5F; }
+    .g-results {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 8px);
+      background: #FFFFFF;
+      border: 1px solid rgba(79, 99, 103, 0.14);
+      border-radius: 20px;
+      box-shadow: 0 22px 48px rgba(79, 99, 103, 0.16);
+      z-index: 40;
+      text-align: left;
+      overflow: hidden;
+      display: none;
+    }
+    .g-results.open { display: block; }
+    .g-res-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      text-decoration: none;
+      color: #2F3E42;
+      border-bottom: 1px solid rgba(79, 99, 103, 0.06);
+      font-size: 0.9rem;
+      transition: background 0.14s ease;
+    }
+    .g-res-item:hover { background: #F2F7F4; }
+    .g-res-item small { color: #7A9E9F; font-weight: 600; font-size: 0.74rem; }
+
+    /* ================= VISUAL WELLNESS DASHBOARD ================= */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .sec-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #3B4D51;
+      letter-spacing: -0.02em;
+    }
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 820px) { .viz-grid { grid-template-columns: 1fr; } }
+
+    .viz-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(79, 99, 103, 0.10);
+      border-radius: 26px;
+      padding: 24px 26px;
+      box-shadow: 0 12px 32px rgba(79, 99, 103, 0.07);
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 600px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-mini {
+      background: #F4F8F6;
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: #2F3E42;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .kpi-mini:hover { transform: translateY(-2px); background: #EAF2EE; }
+    .kpi-mini .k-val { font-size: 1.38rem; font-weight: 700; color: #3B4D51; }
+    .kpi-mini .k-lbl { font-size: 0.72rem; font-weight: 600; color: #5E7074; margin-top: 2px; }
+
+    .bars-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      height: 118px;
+      padding-top: 10px;
+    }
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-fill {
+      width: 100%;
+      max-width: 34px;
+      border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(180deg, #7A9E9F 0%, #4F6367 100%);
+      transition: height 0.5s ease;
+      min-height: 8px;
+    }
+    .bar-day { font-size: 0.72rem; color: #5E7074; font-weight: 600; }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 8px 0;
+    }
+    .mood-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: #4F6367;
+    }
+    .mood-leg-item { display: flex; align-items: center; gap: 8px; }
+    .mood-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .mood-checkin-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 14px;
+    }
+    .mc-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(79, 99, 103, 0.16);
+      background: #F4F8F6;
+      color: #3B4D51;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .mc-pill:hover, .mc-pill.active {
+      background: #7A9E9F;
+      color: #fff;
+      border-color: #7A9E9F;
+    }
+
+    /* ================= EDITORIAL STORIES FEED ================= */
+    .feed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      margin-bottom: 44px;
+    }
+    .feed-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(79, 99, 103, 0.10);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(79, 99, 103, 0.06);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+    .feed-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(79, 99, 103, 0.12);
+    }
+    .feed-cat {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #EAF2EE;
+      color: #3B4D51;
+      align-self: flex-start;
+    }
+    .feed-card h3 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.12rem;
+      color: #2F3E42;
+      margin: 4px 0;
+    }
+    .feed-card p {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #5E7074;
+    }
+    .feed-link { font-size: 0.8rem; font-weight: 600; color: #E07A5F; }
+
+    /* ================= BOTTOM QUICK ACTIONS ================= */
+    .qa-bar {
+      background: linear-gradient(135deg, #4F6367 0%, #6D8E8F 100%);
+      border-radius: 26px;
+      padding: 26px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      color: #F7F9F7;
+      box-shadow: 0 18px 42px rgba(79, 99, 103, 0.18);
+    }
+    .qa-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+    .qa-b {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.16s ease, transform 0.16s ease;
+    }
+    .qa-b:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
+    .qa-b.cta { background: #E07A5F; border-color: #E07A5F; }
+  </style>
+</head>
+<body class="home-editorial">
+
+  {% if campus_announcement %}
+    <div class="editorial-announcement">
+      <i class="fa-solid fa-bullhorn" style="margin-right:6px; color:#E07A5F;"></i>{{ campus_announcement }}
+    </div>
+  {% endif %}
+
+  <!-- UNIFIED FROSTED NAVBAR (Identical across EVERY page!) -->
+  <header class="unified-nav">
+    <a href="/" class="u-brand">
+      <img src="/static/images/logo.png" alt="Solivana">
+      <span>Solivana</span>
+    </a>
+    <nav class="u-pill-bar" aria-label="Primary Navigation">
+      <a href="/index.html" class="active">Home</a>
+      <a href="/doctors.html">Doctors</a>
+      <a href="/resources.html">Resources</a>
+      <a href="/meditation.html">Meditation</a>
+      <a href="/sleep.html">Sleep</a>
+      <a href="/asmr.html">ASMR</a>
+      <a href="/journal.html">Journal</a>
+      <a href="/podcast.html">Podcasts</a>
+      <a href="/ebook.html">Library</a>
+      <a href="/blog.html">Stories</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+    <div class="u-actions">
+      {% if is_admin %}
+        <a href="/admin" class="u-btn-white u-btn-admin"><i class="fa-solid fa-user-shield"></i> Admin</a>
+      {% endif %}
+      <a href="/logout" class="u-btn-white">Sign out</a>
+    </div>
+  </header>
+
+  <!-- SERENE AURA HERO -->
+  <section class="aura-hero">
+    <div class="aura-figure" aria-hidden="true">
+      <div class="aura-shoulders"></div>
+      <div class="aura-head"></div>
+      <div class="aura-glow-core"></div>
+    </div>
+
+    <h1 class="hero-headline">care for<br>your mind.</h1>
+
+    <div class="hero-bottom-row">
+      <div>
+        <p class="hero-copy">
+          Maybe you're anxious. Burnt out. Or just not feeling like yourself lately. Whatever brought you here, {{ user.name.split()[0] if user and user.name else 'friend' }}, we'll help you find the right kind of support without making it feel like another thing to figure out.
+        </p>
+        <div style="display:inline-flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="cta-split-pill" onclick="if(window.openSaathiPopup) window.openSaathiPopup();">
+            <span>Find the right support</span>
+            <span class="cta-arrow-circle"><i class="fa-solid fa-arrow-right"></i></span>
+          </button>
+          <a href="#workspace" class="cta-ghost-pill">Open dashboard</a>
+        </div>
+      </div>
+
+      <div class="hero-side-stat">
+        <h3>Mental health care<br>for student life</h3>
+        <div class="hero-side-meta">
+          <span class="hero-side-dot"></span>
+          <span>Confidential · 24/7 AI Companion (SOL)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="home-body" id="workspace">
+    <!-- GOOGLE-STYLE SOLIVANA SEARCH BAR -->
+    <section class="g-search-section">
+      <div class="g-search-brand">Search Solivana</div>
+      <div class="g-search-sub">Find doctors, breathing studios, sleep soundscapes, books, podcasts, or ask SOL anything.</div>
+      <div class="g-search-wrap">
+        <div class="g-search-bar">
+          <i class="fa-solid fa-magnifying-glass search-ico"></i>
+          <input type="text" id="solSearchInput" class="g-search-input" placeholder="Try: sleep, panic attack, meditation, journal, Dr. Sinchan..." autocomplete="off" oninput="runSolSearch(this.value)" onfocus="runSolSearch(this.value)">
+          <button type="button" class="g-ask-btn" onclick="askSolFromSearch()">Ask SOL</button>
+        </div>
+        <div class="g-results" id="solSearchResults"></div>
+      </div>
+    </section>
+
+    <!-- VISUAL WELLNESS DASHBOARD -->
+    <div class="sec-head">
+      <h2 class="sec-title">Your Personal Wellness Snapshot</h2>
+      <span style="font-size:0.78rem;color:#7A9E9F;font-weight:600;"><i class="fa-solid fa-lock"></i> Stored privately on your device</span>
+    </div>
+    <section class="viz-grid">
+      <div class="viz-card">
+        <div class="kpi-row">
+          <a href="/meditation.html" class="kpi-mini"><div class="k-val" id="dMedMins">0m</div><div class="k-lbl">Mindful</div></a>
+          <a href="/journal.html" class="kpi-mini"><div class="k-val" id="dPages">0</div><div class="k-lbl">Journal</div></a>
+          <a href="/ebook.html" class="kpi-mini"><div class="k-val" id="dSaved">0</div><div class="k-lbl">Saved</div></a>
+          <a href="/resources.html" class="kpi-mini"><div class="k-val" id="dMoods">0</div><div class="k-lbl">Check-Ins</div></a>
+        </div>
+        <div style="font-size:0.78rem;font-weight:600;color:#5E7074;margin-bottom:6px;">Weekly Calm Activity</div>
+        <div class="bars-wrap" id="weeklyBars"></div>
+      </div>
+
+      <div class="viz-card">
+        <div style="font-size:0.78rem;font-weight:600;color:#5E7074;margin-bottom:10px;">Mood Balance &amp; Quick Check-In</div>
+        <div class="donut-wrap">
+          <svg width="116" height="116" viewBox="0 0 36 36" id="moodDonut"></svg>
+          <div class="mood-legend" id="moodLegend"></div>
+        </div>
+        <div class="mood-checkin-inline">
+          <button type="button" class="mc-pill" onclick="recordMood('great', this)">Energized</button>
+          <button type="button" class="mc-pill" onclick="recordMood('calm', this)">Calm</button>
+          <button type="button" class="mc-pill" onclick="recordMood('okay', this)">Neutral</button>
+          <button type="button" class="mc-pill" onclick="recordMood('stressed', this)">Overwhelmed</button>
+          <button type="button" class="mc-pill" onclick="recordMood('help', this)">Need Support</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTICLES & STORIES FEED -->
+    <div class="sec-head">
+      <h2 class="sec-title">Stories &amp; Reads for Today</h2>
+      <a href="/blog.html" style="font-size:0.84rem;font-weight:600;color:#4F6367;text-decoration:none;">View all stories →</a>
+    </div>
+    <section class="feed-grid" id="homeStoriesFeed">
+      <div style="color:#5E7074;font-size:0.88rem;">Loading stories…</div>
+    </section>
+
+    <!-- SCROLL QUICK ACTIONS BAR -->
+    <section class="qa-bar">
+      <div>
+        <strong style="font-size:1.05rem;display:block;margin-bottom:3px;">Need a gentle next step?</strong>
+        <span style="font-size:0.84rem;opacity:0.88;">Jump directly to calm tools, real specialists, or 24/7 confidential support.</span>
+      </div>
+      <div class="qa-actions-row">
+        <button type="button" class="qa-b cta" onclick="if(window.openSaathiPopup) window.openSaathiPopup();"><i class="fa-solid fa-comments"></i> Talk to SOL</button>
+        <a href="tel:14416" class="qa-b"><i class="fa-solid fa-phone"></i> 14416</a>
+        <a href="/doctors.html" class="qa-b"><i class="fa-solid fa-user-doctor"></i> Doctors</a>
+        <a href="/meditation.html" class="qa-b"><i class="fa-solid fa-spa"></i> Breathe</a>
+        <a href="/journal.html" class="qa-b"><i class="fa-solid fa-pen-nib"></i> Journal</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-left">
+        <h3>Solivana</h3>
+        <p>Crafted by Team Kintsugi · Calm, confidential student mental wellness.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/doctors.html">Doctors</a>
+        <a href="/resources.html">Resources</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="footer-bottom">© 2026 Solivana · Team Kintsugi. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    // Unified Solivana Search Index
+    const SEARCH_INDEX = [
+      { title: 'Doctors & Psychologists', cat: 'Care', href: '/doctors.html', kw: 'doctor therapist psychiatrist appointment book sinchan alok samim' },
+      { title: '24/7 Helplines & Resources', cat: 'Support', href: '/resources.html', kw: 'helpline crisis emergency 112 14416 tele-manas panic support' },
+      { title: 'Meditation Studio', cat: 'Practice', href: '/meditation.html', kw: 'meditation breathe breathing box calm focus voice timer' },
+      { title: 'Sleep & Insomnia Sanctuary', cat: 'Rest', href: '/sleep.html', kw: 'sleep insomnia rest night rain brown noise cycle calculator' },
+      { title: 'ASMR & Ambient Audio', cat: 'Audio', href: '/asmr.html', kw: 'asmr soundscape rain fireplace ocean lofi relax audio video' },
+      { title: 'Private Journal', cat: 'Write', href: '/journal.html', kw: 'journal diary write notes mood reflection typing' },
+      { title: 'Podcasts Studio', cat: 'Listen', href: '/podcast.html', kw: 'podcast listen watch talk audio youtube burnout' },
+      { title: 'Reading Library (E-Books)', cat: 'Read', href: '/ebook.html', kw: 'book ebook library read self-growth habits reading mode' },
+      { title: 'Stories & Articles', cat: 'Feed', href: '/blog.html', kw: 'blog story article motivation read tips' },
+      { title: 'About Solivana (Team Kintsugi)', cat: 'Info', href: '/about.html', kw: 'about team kintsugi sudip supratim' },
+      { title: 'Contact Us', cat: 'Help', href: '/contact.html', kw: 'contact email feedback help message' },
+    ];
+
+    function runSolSearch(raw) {
+      const q = (raw || '').toLowerCase().trim();
+      const box = document.getElementById('solSearchResults');
+      if (!q) { box.classList.remove('open'); box.innerHTML = ''; return; }
+      const hits = SEARCH_INDEX.filter(i => i.title.toLowerCase().includes(q) || i.kw.includes(q)).slice(0, 6);
+      if (!hits.length) {
+        box.innerHTML = `<div class="g-res-item" onclick="askSolFromSearch()" style="cursor:pointer;"><span>Ask SOL about “${q.replace(/</g, '&lt;')}”</span><small>SOL AI →</small></div>`;
+      } else {
+        box.innerHTML = hits.map(h => `<a class="g-res-item" href="${h.href}"><span>${h.title}</span><small>${h.cat}</small></a>`).join('');
+      }
+      box.classList.add('open');
+    }
+
+    function askSolFromSearch() {
+      document.getElementById('solSearchResults').classList.remove('open');
+      if (window.openSaathiPopup) window.openSaathiPopup();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.g-search-wrap')) {
+        document.getElementById('solSearchResults').classList.remove('open');
+      }
+    });
+
+    // Dashboard Visualizations (pure SVG, zero extra dependencies!)
+    const MOOD_META = {
+      great: { label: 'Energized', color: '#8BA88E' },
+      calm: { label: 'Calm', color: '#7A9E9F' },
+      okay: { label: 'Neutral', color: '#B7C6C4' },
+      stressed: { label: 'Overwhelmed', color: '#E09F7D' },
+      help: { label: 'Need Support', color: '#E07A5F' },
+    };
+
+    function renderDashboard() {
+      let medMins = 0;
+      try { medMins = JSON.parse(localStorage.getItem('solivanaMedStats') || '{"mins":0}').mins || 0; } catch (e) {}
+      let pages = 0;
+      try { pages = JSON.parse(localStorage.getItem('solivanaJournalEntries_v2') || '[]').length || 0; } catch (e) {}
+      let saved = 0;
+      try {
+        saved =
+          JSON.parse(localStorage.getItem('solivanaBookFavs') || '[]').length +
+          JSON.parse(localStorage.getItem('solivanaPodFavs') || '[]').length +
+          JSON.parse(localStorage.getItem('solivanaBlogFavs') || '[]').length;
+      } catch (e) {}
+      let moods = [];
+      try { moods = JSON.parse(localStorage.getItem('solivanaMoodHistory') || '[]'); } catch (e) {}
+
+      document.getElementById('dMedMins').textContent = medMins + 'm';
+      document.getElementById('dPages').textContent = pages;
+      document.getElementById('dSaved').textContent = saved;
+      document.getElementById('dMoods').textContent = moods.length;
+
+      // Weekly Calm Activity bars
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const vals = [12, 18, 8, 22, 15, 10, Math.max(10, medMins % 35 + 10)];
+      const maxV = Math.max(...vals, 25);
+      document.getElementById('weeklyBars').innerHTML = days.map((d, i) => `
+        <div class="bar-col">
+          <div class="bar-fill" style="height:${Math.round((vals[i] / maxV) * 86)}%;" title="${vals[i]} min"></div>
+          <span class="bar-day">${d}</span>
+        </div>
+      `).join('');
+
+      // Mood Donut SVG
+      const counts = { great: 0, calm: 0, okay: 0, stressed: 0, help: 0 };
+      moods.forEach(m => { if (counts[m.mood] !== undefined) counts[m.mood] += 1; });
+      const total = moods.length;
+      const svg = document.getElementById('moodDonut');
+      const legend = document.getElementById('moodLegend');
+
+      if (!total) {
+        svg.innerHTML = `
+          <circle cx="18" cy="18" r="14" fill="none" stroke="#E4ECE9" stroke-width="5"></circle>
+          <text x="18" y="19.5" text-anchor="middle" font-size="5" fill="#5E7074" font-weight="600">0 logs</text>
+        `;
+        legend.innerHTML = '<span style="font-size:0.8rem;color:#5E7074;">Tap a mood below to start your chart.</span>';
+      } else {
+        let offset = 0;
+        let circles = '';
+        Object.keys(MOOD_META).forEach(k => {
+          if (!counts[k]) return;
+          const pct = (counts[k] / total) * 87.96;
+          circles += `<circle cx="18" cy="18" r="14" fill="none" stroke="${MOOD_META[k].color}" stroke-width="5" stroke-dasharray="${pct} 87.96" stroke-dashoffset="-${offset}" transform="rotate(-90 18 18)"></circle>`;
+          offset += pct;
+        });
+        svg.innerHTML = circles + `<text x="18" y="19.5" text-anchor="middle" font-size="6" fill="#2F3E42" font-weight="700">${total}</text>`;
+        legend.innerHTML = Object.keys(MOOD_META).filter(k => counts[k] > 0).map(k =>
+          `<div class="mood-leg-item"><span class="mood-dot" style="background:${MOOD_META[k].color};"></span><span>${MOOD_META[k].label}: <strong>${counts[k]}</strong></span></div>`
+        ).join('');
+      }
+    }
+
+    function recordMood(type, btn) {
+      document.querySelectorAll('.mc-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      try {
+        const list = JSON.parse(localStorage.getItem('solivanaMoodHistory') || '[]');
+        list.push({ mood: type, date: new Date().toISOString() });
+        localStorage.setItem('solivanaMoodHistory', JSON.stringify(list.slice(-40)));
+      } catch (e) {}
+      renderDashboard();
+    }
+
+    // Load Articles Feed from Admin-managed Content DB
+    async function loadHomeFeed() {
+      const feed = document.getElementById('homeStoriesFeed');
+      try {
+        const res = await fetch('/api/content/blogs');
+        const data = await res.json();
+        const items = (data.items || []).slice(0, 3);
+        if (!items.length) { feed.innerHTML = ''; return; }
+        feed.innerHTML = items.map(a => `
+          <a href="/blog.html" class="feed-card">
+            <div>
+              <span class="feed-cat">${a.category || 'Story'}</span>
+              <h3>${a.title}</h3>
+              <p>${a.description || ''}</p>
+            </div>
+            <span class="feed-link">Read story →</span>
+          </a>
+        `).join('');
+      } catch (e) {
+        feed.innerHTML = '';
+      }
+    }
+
+    renderDashboard();
+    loadHomeFeed();
+  </script>
+  <script src="/static/js/saathi-widget.js?v=8"></script>
+  <script src="script.js?v=8"></script>
+</body>
+</html>

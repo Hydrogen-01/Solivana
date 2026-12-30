@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meet Our Doctors — Solivana</title>
+  <link rel="icon" type="image/png" href="/static/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Clinical Stethoscope Blurred Gradient Background */
+    .doctors-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .doctors-bg-img {
+      position: absolute;
+      inset: -24px;
+      background: url('/static/images/doctors-bg.jpg') center/cover no-repeat;
+      filter: blur(7px) saturate(0.88);
+      transform: scale(1.06);
+      opacity: 0.72;
+    }
+    .doctors-bg-wash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(90% 70% at 15% 15%, rgba(122, 158, 159, 0.34) 0%, transparent 60%),
+        radial-gradient(85% 70% at 88% 85%, rgba(79, 99, 103, 0.28) 0%, transparent 60%),
+        linear-gradient(155deg, rgba(242, 247, 244, 0.72) 0%, rgba(218, 234, 238, 0.62) 52%, rgba(247, 249, 247, 0.78) 100%);
+    }
+
+    .doctors-page-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 46px 24px 96px;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    .doctors-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 42px;
+    }
+    .doctors-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(79, 99, 103, 0.16);
+      color: #4F6367;
+      font-size: 0.78rem;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      margin-bottom: 14px;
+    }
+    .doctors-header h1 {
+      font-size: clamp(2rem, 4vw, 2.9rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #2F3E42 !important;
+      margin-bottom: 10px;
+    }
+    .doctors-header p {
+      font-size: 0.98rem;
+      line-height: 1.58;
+      color: #4F6367;
+    }
+
+    /* Interactive Doctor Cards Grid */
+    .doctors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .doctors-grid .doctor-card {
+      position: relative !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      padding: 26px 24px !important;
+      margin: 0 !important;
+      border-radius: 26px !important;
+      background: rgba(255, 255, 255, 0.78) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow: 0 14px 36px rgba(79, 99, 103, 0.12) !important;
+      overflow: hidden !important;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s ease,
+                  border-color 0.28s ease,
+                  background 0.28s ease !important;
+    }
+
+    .doctors-grid .doctor-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      background: linear-gradient(145deg, rgba(122, 158, 159, 0.16) 0%, transparent 45%, rgba(224, 122, 95, 0.08) 100%);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+    }
+
+    .doctors-grid .doctor-card:hover {
+      transform: translateY(-8px) !important;
+      box-shadow: 0 26px 56px rgba(79, 99, 103, 0.20) !important;
+      border-color: rgba(122, 158, 159, 0.55) !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+    }
+    .doctors-grid .doctor-card:hover::before {
+      opacity: 1;
+    }
+
+    .doc-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
+    }
+    .doc-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #4F6367 0%, #7A9E9F 100%);
+      color: #F7F9F7;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(79, 99, 103, 0.22);
+      transition: transform 0.28s ease;
+    }
+    .doctors-grid .doctor-card:hover .doc-avatar {
+      transform: scale(1.06) rotate(-2deg);
+    }
+
+    .doc-avail-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: #E6F2EC;
+      color: #2F5D46;
+    }
+    .doc-avail-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2F9E66;
+    }
+
+    .doctor-info {
+      position: relative;
+      z-index: 1;
+      text-align: left !important;
+    }
+    .doctor-info .doc-name {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: #2F3E42;
+      margin-bottom: 3px;
+    }
+    .doctor-info .doc-role {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: #5E7074;
+      margin-bottom: 12px;
+    }
+    .doc-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .doc-tag {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(122, 158, 159, 0.14);
+      color: #4F6367;
+    }
+    .doc-contact-line {
+      font-size: 0.84rem;
+      color: #4F6367;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 18px;
+      font-weight: 500;
+    }
+
+    /* Quick Actions Bar */
+    .doc-quick-actions {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(79, 99, 103, 0.10);
+    }
+    .doc-qa-btn {
+      padding: 9px 12px !important;
+      border-radius: 12px !important;
+      border: 1px solid rgba(79, 99, 103, 0.16) !important;
+      background: rgba(255, 255, 255, 0.90) !important;
+      color: #3B4D51 !important;
+      font-size: 0.8rem !important;
+      font-weight: 600 !important;
+      text-decoration: none;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      cursor: pointer;
+      transition: all 0.18s ease !important;
+    }
+    .doc-qa-btn:hover {
+      background: #4F6367 !important;
+      color: #FFFFFF !important;
+      border-color: #4F6367 !important;
+      transform: translateY(-1px);
+    }
+    .doc-qa-btn.primary-cta {
+      background: #4F6367 !important;
+      color: #FFFFFF !important;
+      border-color: #4F6367 !important;
+    }
+    .doc-qa-btn.primary-cta:hover {
+      background: #E07A5F !important;
+      border-color: #E07A5F !important;
+    }
+    .doc-qa-btn.full-span {
+      grid-column: span 2;
+    }
+
+    /* Keep existing dropdown-content visually hidden so quick action buttons drive the same modal cleanly */
+    .doctors-grid .dropdown-content {
+      display: none;
+    }
+
+    /* Gentle bottom reassurance strip */
+    .doctors-reassure {
+      margin-top: 34px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 20px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: #4F6367;
+    }
+    .doctors-reassure strong {
+      color: #2F3E42;
+    }
+
+    /* Modernized Booking Modal */
+    .modal-overlay .modal-content {
+      border-radius: 24px !important;
+      background: #F7F9F7 !important;
+      border: 1px solid rgba(79, 99, 103, 0.14) !important;
+      box-shadow: 0 28px 70px rgba(47, 62, 66, 0.25) !important;
+      padding: 28px !important;
+    }
+    .modal-overlay .close-modal {
+      color: #4F6367 !important;
+    }
+    .modal-overlay h3 {
+      color: #2F3E42 !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Blurred Clinical Stethoscope Gradient Background -->
+  <div class="doctors-bg-layer" aria-hidden="true">
+    <div class="doctors-bg-img"></div>
+    <div class="doctors-bg-wash"></div>
+  </div>
+
+  <!-- Legacy nav placeholder (replaced seamlessly by unified floating pill nav) -->
+  <nav class="navbar"></nav>
+
+  <main class="doctors-page-main">
+    <div class="doctors-header">
+      <div class="doctors-eyebrow">
+        <i class="fa-solid fa-stethoscope"></i>
+        <span>Campus Clinical Network</span>
+      </div>
+      <h1>Meet our doctors &amp; psychologists</h1>
+      <p>Confidential, student-friendly support from verified specialists. Choose a quick action below to call, book an online session, or meet in person.</p>
+    </div>
+
+    <div class="doctors-grid">
+      <!-- Doctor 1 -->
+      <div class="doctor-card" data-doctor="Sinchan Das">
+        <div>
+          <div class="doc-top-row">
+            <div class="doc-avatar">SD</div>
+            <span class="doc-avail-pill"><span class="doc-avail-dot"></span>Available</span>
+          </div>
+          <div class="doctor-info">
+            <div class="doc-name">Dr. Sinchan Das</div>
+            <div class="doc-role">Clinical Psychologist · Assistant Professor</div>
+            <div class="doc-tags">
+              <span class="doc-tag">Anxiety &amp; Stress</span>
+              <span class="doc-tag">CBT</span>
+              <span class="doc-tag">Student Care</span>
+            </div>
+            <div class="doc-contact-line">
+              <i class="fa-solid fa-phone"></i> 900706135
+            </div>
+          </div>
+        </div>
+        <div class="doc-quick-actions">
+          <button type="button" class="doc-qa-btn primary-cta" onclick="triggerDoctorBooking(this, true)">
+            <i class="fa-solid fa-video"></i> Book Online
+          </button>
+          <button type="button" class="doc-qa-btn" onclick="triggerDoctorBooking(this, false)">
+            <i class="fa-solid fa-building-user"></i> In-Person
+          </button>
+          <a href="tel:900706135" class="doc-qa-btn">
+            <i class="fa-solid fa-phone"></i> Call Now
+          </a>
+          <button type="button" class="doc-qa-btn" onclick="if(window.openSaathiPopup) window.openSaathiPopup();">
+            <i class="fa-solid fa-comments"></i> Ask SOL
+          </button>
+        </div>
+        <div class="dropdown-content">
+          <button class="book-btn book-session-btn">Book a Session</button>
+          <div class="book-options">
+            <button class="book-btn online-btn">Book Online Appointment</button>
+            <button class="book-btn">Book Offline Appointment</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor 2 -->
+      <div class="doctor-card" data-doctor="Samim Ali">
+        <div>
+          <div class="doc-top-row">
+            <div class="doc-avatar" style="background:linear-gradient(135deg,#617F80 0%,#8BA88E 100%);">SA</div>
+            <span class="doc-avail-pill"><span class="doc-avail-dot"></span>Available</span>
+          </div>
+          <div class="doctor-info">
+            <div class="doc-name">Mr. Samim Ali</div>
+            <div class="doc-role">Physician Assistant · Tutor</div>
+            <div class="doc-tags">
+              <span class="doc-tag">Initial Triage</span>
+              <span class="doc-tag">Sleep &amp; Health</span>
+              <span class="doc-tag">Guidance</span>
+            </div>
+            <div class="doc-contact-line">
+              <i class="fa-solid fa-phone"></i> 8648838191
+            </div>
+          </div>
+        </div>
+        <div class="doc-quick-actions">
+          <button type="button" class="doc-qa-btn primary-cta" onclick="triggerDoctorBooking(this, true)">
+            <i class="fa-solid fa-video"></i> Book Online
+          </button>
+          <button type="button" class="doc-qa-btn" onclick="triggerDoctorBooking(this, false)">
+            <i class="fa-solid fa-building-user"></i> In-Person
+          </button>
+          <a href="tel:8648838191" class="doc-qa-btn">
+            <i class="fa-solid fa-phone"></i> Call Now
+          </a>
+          <button type="button" class="doc-qa-btn" onclick="if(window.openSaathiPopup) window.openSaathiPopup();">
+            <i class="fa-solid fa-comments"></i> Ask SOL
+          </button>
+        </div>
+        <div class="dropdown-content">
+          <button class="book-btn book-session-btn">Book a Session</button>
+          <div class="book-options">
+            <button class="book-btn online-btn">Book Online Appointment</button>
+            <button class="book-btn">Book Offline Appointment</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor 3 -->
+      <div class="doctor-card" data-doctor="Alok Chowdhury">
+        <div>
+          <div class="doc-top-row">
+            <div class="doc-avatar" style="background:linear-gradient(135deg,#3B4D51 0%,#7A9E9F 100%);">AC</div>
+            <span class="doc-avail-pill"><span class="doc-avail-dot"></span>Available</span>
+          </div>
+          <div class="doctor-info">
+            <div class="doc-name">Dr. Alok Chowdhury</div>
+            <div class="doc-role">HOD Psychology · Senior Consultant</div>
+            <div class="doc-tags">
+              <span class="doc-tag">Mood Disorders</span>
+              <span class="doc-tag">Crisis Care</span>
+              <span class="doc-tag">Counseling</span>
+            </div>
+            <div class="doc-contact-line">
+              <i class="fa-solid fa-phone"></i> 6306492616
+            </div>
+          </div>
+        </div>
+        <div class="doc-quick-actions">
+          <button type="button" class="doc-qa-btn primary-cta" onclick="triggerDoctorBooking(this, true)">
+            <i class="fa-solid fa-video"></i> Book Online
+          </button>
+          <button type="button" class="doc-qa-btn" onclick="triggerDoctorBooking(this, false)">
+            <i class="fa-solid fa-building-user"></i> In-Person
+          </button>
+          <a href="tel:6306492616" class="doc-qa-btn">
+            <i class="fa-solid fa-phone"></i> Call Now
+          </a>
+          <button type="button" class="doc-qa-btn" onclick="if(window.openSaathiPopup) window.openSaathiPopup();">
+            <i class="fa-solid fa-comments"></i> Ask SOL
+          </button>
+        </div>
+        <div class="dropdown-content">
+          <button class="book-btn book-session-btn">Book a Session</button>
+          <div class="book-options">
+            <button class="book-btn online-btn">Book Online Appointment</button>
+            <button class="book-btn">Book Offline Appointment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="doctors-reassure">
+      <span><i class="fa-solid fa-shield-heart" style="color:#E07A5F;margin-right:6px;"></i><strong>Need urgent help right now?</strong> Free 24/7 confidential helplines are always open.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="tel:14416" class="doc-qa-btn" style="background:#E07A5F!important;color:#fff!important;border-color:#E07A5F!important;"><i class="fa-solid fa-phone"></i> Tele-MANAS 14416</a>
+        <a href="tel:112" class="doc-qa-btn"><i class="fa-solid fa-triangle-exclamation"></i> Emergency 112</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal for Booking Flow -->
+  <div id="booking-modal" class="modal-overlay">
+    <div class="modal-content">
+      <span class="close-modal">&times;</span>
+      <div id="booking-step-calendar" class="booking-step">
+        <h3>Select a Date &amp; Slot</h3>
+        <div id="calendar"></div>
+        <div id="slots"></div>
+      </div>
+      <div id="booking-step-reason" class="booking-step" style="display:none;">
+        <h3>State the Reason for Booking</h3>
+        <textarea id="reason-input" placeholder="State your reason..." rows="3"></textarea>
+        <button id="reason-next-btn" class="book-btn" style="margin-top:14px;">Next: Payment</button>
+      </div>
+      <div id="booking-step-payment" class="booking-step" style="display:none;">
+        <h3>Payment Gateway</h3>
+        <p>Amount: ₹XXX</p>
+        <div class="payment-options">
+          <button class="pay-btn card-pay">
+            <img src="cardpayicon.png" style="vertical-align:middle;margin-right:8px;" width="30" height="30" alt="Card">
+            Pay with Card
+          </button>
+          <button class="pay-btn upi-pay">
+            <img src="upilogo.png" alt="UPI" style="width:27px;height:22px;vertical-align:middle;margin-right:8px;">
+            Pay with UPI
+          </button>
+          <button class="pay-btn chamber-pay" style="display:none;">
+            <img src="cashicon.png" alt="Token" style="vertical-align:middle;margin-right:8px;" width="30" height="30">
+            Pay on Chamber
+          </button>
+        </div>
+      </div>
+      <div id="booking-step-chat" class="booking-step" style="display:none;">
+        <h3>Booking Successful!</h3>
+        <div id="chat-section">
+          <div class="chat-header">Chat with <span id="chat-doctor-name"></span></div>
+          <div id="chat-messages" class="chat-messages"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Type a message..." disabled>
+            <button id="send-chat" class="book-btn" disabled>Send</button>
+          </div>
+        </div>
+      </div>
+      <div id="booking-step-venue" class="booking-step" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    function triggerDoctorBooking(btn, isOnline) {
+      const card = btn.closest('.doctor-card');
+      if (!card) return;
+      const target = isOnline
+        ? card.querySelector('.book-options .online-btn')
+        : card.querySelector('.book-options .book-btn:not(.online-btn)');
+      if (target) target.click();
+    }
+  </script>
+  <script src="doctors.js"></script>
+  <script src="/static/js/saathi-widget.js?v=7"></script>
+  <script src="script.js?v=7"></script>
+</body>
+</html>

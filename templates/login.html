@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Solivana</title>
+  <link rel="icon" type="image/png" href="/static/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --sage: #7A9E9F;
+      --sage-soft: #8BA88E;
+      --cream: #F7F9F7;
+      --slate: #4F6367;
+      --slate-deep: #3B4D51;
+      --cta: #E07A5F;
+      --border: rgba(79, 99, 103, 0.16);
+      --muted: #5E7074;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(65% 55% at 12% 14%, #C5D9D7 0%, transparent 58%),
+        radial-gradient(55% 50% at 88% 85%, #E7CEC2 0%, transparent 56%),
+        linear-gradient(150deg, #EEF5F2 0%, #E3ECE9 52%, #F7F9F7 100%);
+    }
+
+    .auth-shell {
+      width: 100%;
+      max-width: 980px;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 28px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.02fr 1.38fr;
+      box-shadow: 0 28px 70px rgba(79, 99, 103, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      min-height: 640px;
+    }
+    @media (max-width: 840px) {
+      .auth-shell { grid-template-columns: 1fr; max-width: 520px; }
+      .brand-pane { display: none; }
+    }
+
+    /* Left Atmospheric Aura Pane (Matches Homepage Hero!) */
+    .brand-pane {
+      position: relative;
+      overflow: hidden;
+      padding: 42px 36px;
+      color: #F7F9F7;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(90% 70% at 50% 42%, rgba(224, 122, 95, 0.42) 0%, transparent 54%),
+        radial-gradient(85% 65% at 25% 20%, rgba(139, 168, 142, 0.45) 0%, transparent 60%),
+        linear-gradient(160deg, #4F6367 0%, #5F7E7F 55%, #7A9E9F 100%);
+    }
+    .aura-orb {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 240, 220, 0.45) 0%, rgba(224, 122, 95, 0.25) 45%, transparent 72%);
+      filter: blur(26px);
+      pointer-events: none;
+      animation: breathe 8s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.08); }
+    }
+
+    .brand-row {
+      position: relative; z-index: 2;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .brand-row img {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: #fff; object-fit: cover;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+    .brand-name { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+    .brand-tag { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.9px; opacity: 0.85; }
+
+    .hero-block { position: relative; z-index: 2; margin: 28px 0; }
+    .hero-block h2 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 2rem; font-weight: 500; line-height: 1.18;
+      margin-bottom: 12px; letter-spacing: -0.02em;
+    }
+    .hero-block p { font-size: 0.9rem; line-height: 1.58; color: rgba(247, 249, 247, 0.88); }
+
+    .perk-list {
+      position: relative; z-index: 2;
+      list-style: none; display: flex; flex-direction: column; gap: 13px;
+      font-size: 0.86rem; color: rgba(247, 249, 247, 0.92);
+    }
+    .perk-list li { display: flex; align-items: center; gap: 10px; }
+    .perk-list i { color: #FDE5DA; font-size: 0.95rem; }
+
+    .pane-footer {
+      position: relative; z-index: 2;
+      font-size: 0.76rem; color: rgba(247, 249, 247, 0.82);
+      padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    /* Right Auth Content */
+    .auth-pane {
+      padding: 34px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #FBFDFB;
+    }
+    @media (max-width: 520px) { .auth-pane { padding: 26px 20px; } }
+
+    .portal-switcher {
+      display: flex; gap: 8px; margin-bottom: 12px;
+    }
+    .portal-btn {
+      flex: 1; padding: 9px 12px; border-radius: 999px;
+      border: 1.5px solid var(--border); background: #fff;
+      font-size: 0.84rem; font-weight: 600; color: var(--muted);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .portal-btn.active-member {
+      background: #EAF2EE; border-color: var(--slate); color: var(--slate-deep);
+    }
+    .portal-btn.active-admin {
+      background: #FFF1EC; border-color: var(--cta); color: #9F422B;
+    }
+
+    .tabs-bar {
+      display: flex; background: #EEF4F1; border-radius: 999px; padding: 4px; margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1; border: none; background: transparent; padding: 8px 12px;
+      border-radius: 999px; font-size: 0.86rem; font-weight: 600; color: var(--muted);
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: #FFFFFF; color: var(--slate-deep);
+      box-shadow: 0 2px 8px rgba(79, 99, 103, 0.12);
+    }
+
+    .form-title {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.5rem; color: var(--slate-deep); font-weight: 600; margin-bottom: 4px;
+    }
+    .form-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 16px; }
+
+    /* Social Sign-In Buttons */
+    .social-row {
+      display: grid; grid-template-columns: 2fr 0.8fr 0.8fr; gap: 8px; margin-bottom: 14px;
+    }
+    .social-btn {
+      padding: 9px 10px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #FFFFFF;
+      color: var(--slate-deep); font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .social-btn:hover {
+      border-color: var(--sage); background: #F2F7F4; transform: translateY(-1px);
+    }
+    .divider {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--muted); margin: 12px 0 14px;
+    }
+    .divider::before, .divider::after {
+      content: ""; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .f-group { margin-bottom: 12px; }
+    .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .f-row { grid-template-columns: 1fr; gap: 0; } }
+    .f-label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--slate-deep); margin-bottom: 5px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-ico { position: absolute; left: 13px; color: #84969A; font-size: 0.88rem; pointer-events: none; }
+    .f-input {
+      width: 100%; padding: 9px 13px 9px 38px;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      background: #FFFFFF; font-size: 0.88rem; color: var(--slate-deep); outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    select.f-input {
+      -webkit-appearance: none; appearance: none; padding-right: 32px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235E7074' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 11px center; background-size: 11px;
+    }
+    .f-input:focus { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(122, 158, 159, 0.16); }
+    .eye-btn {
+      position: absolute; right: 12px; background: none; border: none; color: #84969A; cursor: pointer;
+    }
+
+    .captcha-box {
+      background: #F4F8F6; border: 1.5px dashed rgba(79, 99, 103, 0.25);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 14px;
+    }
+    .captcha-head {
+      display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 600; color: var(--slate); margin-bottom: 6px;
+    }
+    .captcha-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .captcha-row img { height: 42px; border-radius: 8px; cursor: pointer; }
+    .cap-refresh {
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; color: var(--slate); cursor: pointer;
+    }
+    .cap-input {
+      width: 100%; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 0.9rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; outline: none; background: #fff;
+    }
+
+    .submit-btn {
+      width: 100%; padding: 11px; border-radius: 999px; border: none;
+      background: var(--slate); color: #fff; font-size: 0.94rem; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 8px 20px rgba(79, 99, 103, 0.22);
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+    .submit-btn:hover { background: var(--cta); transform: translateY(-1px); }
+    .admin-theme .submit-btn { background: var(--cta); }
+    .admin-theme .submit-btn:hover { background: #C85E44; }
+
+    .demo-chip {
+      margin-top: 12px; padding: 9px 13px; border-radius: 12px;
+      background: #EEF4F1; border: 1px solid rgba(122, 158, 159, 0.28);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; color: var(--slate-deep);
+    }
+    .demo-fill {
+      background: var(--slate); color: #fff; border: none;
+      padding: 4px 11px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+    }
+
+    .alert-msg {
+      padding: 9px 13px; border-radius: 10px; font-size: 0.82rem; margin-bottom: 12px; display: none;
+    }
+    .alert-msg.error { background: #FDECE7; color: #9F422B; border: 1px solid #F3B3A4; display: block; }
+    .alert-msg.success { background: #E6F2EC; color: #2F5D46; border: 1px solid #9AD3B3; display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="auth-shell">
+    <!-- Left Serene Aura Pane -->
+    <aside class="brand-pane">
+      <div class="aura-orb" aria-hidden="true"></div>
+
+      <div class="brand-row">
+        <img src="/static/images/logo.png" alt="Solivana">
+        <div>
+          <div class="brand-name">Solivana</div>
+          <div class="brand-tag">Care for Your Mind · Team Kintsugi</div>
+        </div>
+      </div>
+
+      <div class="hero-block">
+        <h2>Your quiet space to breathe, heal &amp; grow.</h2>
+        <p>A calm mental wellness sanctuary built for everyone — with dedicated care thoughtfully centered around student life.</p>
+      </div>
+
+      <ul class="perk-list">
+        <li><i class="fa-solid fa-circle-check"></i> 24/7 AI Companion (SOL) with Crisis Care</li>
+        <li><i class="fa-solid fa-circle-check"></i> Verified Psychologists &amp; Counselors</li>
+        <li><i class="fa-solid fa-circle-check"></i> Meditation, Sleep, ASMR &amp; Private Journal</li>
+        <li><i class="fa-solid fa-circle-check"></i> Private, Confidential &amp; Built for Calm</li>
+      </ul>
+
+      <div class="pane-footer">
+        <i class="fa-solid fa-shield-heart"></i> In crisis? Call Tele-MANAS <strong>14416</strong> or <strong>112</strong> anytime.
+      </div>
+    </aside>
+
+    <!-- Right Auth Pane -->
+    <section class="auth-pane" id="authPane">
+      <!-- Inclusive Portal Switcher -->
+      <div class="portal-switcher">
+        <button type="button" class="portal-btn active-member" id="portalMemberBtn" onclick="switchPortal('member')">
+          <i class="fa-solid fa-user"></i> Personal Portal
+        </button>
+        <button type="button" class="portal-btn" id="portalAdminBtn" onclick="switchPortal('admin')">
+          <i class="fa-solid fa-user-shield"></i> Admin Console
+        </button>
+      </div>
+
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" id="tabLoginBtn" onclick="switchTab('login')">Sign In</button>
+        <button type="button" class="tab-btn" id="tabRegBtn" onclick="switchTab('register')">Create Account</button>
+      </div>
+
+      <div id="authAlert" class="alert-msg"></div>
+
+      <!-- ===== MEMBER SIGN IN ===== -->
+      <form id="memberLoginForm" onsubmit="handleMemberLogin(event)">
+        <h3 class="form-title">Welcome back</h3>
+        <p class="form-sub">Open to students, educators, and anyone seeking calm support.</p>
+
+        <div class="social-row">
+          <a href="/auth/google" class="social-btn" style="text-decoration:none;border-color:rgba(66,133,244,0.35);"><i class="fa-brands fa-google" style="color:#DB4437;"></i> Continue with Google</a>
+          <button type="button" class="social-btn" onclick="comingSoon('Microsoft')" style="opacity:0.65;"><i class="fa-brands fa-microsoft" style="color:#00A4EF;"></i> Soon</button>
+          <button type="button" class="social-btn" onclick="comingSoon('Apple')" style="opacity:0.65;"><i class="fa-brands fa-apple" style="color:#111;"></i> Soon</button>
+        </div>
+        <div class="divider">or sign in with email</div>
+
+        <div class="f-group">
+          <label class="f-label" for="loginIdentifier">Email or Member ID</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-envelope input-ico"></i>
+            <input type="text" id="loginIdentifier" class="f-input" placeholder="you@email.com or SOL-2026-4412" required autocomplete="username">
+          </div>
+        </div>
+
+        <div class="f-group">
+          <label class="f-label" for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock input-ico"></i>
+            <input type="password" id="loginPassword" class="f-input" placeholder="••••••••" required autocomplete="current-password">
+            <button type="button" class="eye-btn" onclick="togglePwd('loginPassword', this)"><i class="fa-solid fa-eye"></i></button>
+          </div>
+        </div>
+
+        <div class="captcha-box">
+          <div class="captcha-head"><span><i class="fa-solid fa-shield-halved"></i> Security Verification</span><span>Case-insensitive</span></div>
+          <div class="captcha-row">
+            <img id="loginCaptchaImg" src="/api/captcha-image" alt="CAPTCHA" onclick="refreshCaptcha('login')">
+            <button type="button" class="cap-refresh" onclick="refreshCaptcha('login')" title="Refresh"><i class="fa-solid fa-rotate-right"></i></button>
+          </div>
+          <input type="text" id="loginCaptchaInput" class="cap-input" placeholder="Enter code above" maxlength="6" required autocomplete="off">
+        </div>
+
+        <button type="submit" class="submit-btn" id="loginSubmitBtn">Sign In to Solivana <i class="fa-solid fa-arrow-right"></i></button>
+
+        <div class="demo-chip">
+          <span><strong>Demo Member:</strong> student@solivana.edu</span>
+          <button type="button" class="demo-fill" onclick="fillDemoMember()">Auto-Fill</button>
+        </div>
+      </form>
+
+      <!-- ===== MEMBER CREATE ACCOUNT ===== -->
+      <form id="memberRegForm" style="display:none;" onsubmit="handleMemberReg(event)">
+        <h3 class="form-title">Create your account</h3>
+        <p class="form-sub">Private, supportive wellness access for students &amp; individuals alike.</p>
+
+        <div class="social-row">
+          <a href="/auth/google" class="social-btn" style="text-decoration:none;border-color:rgba(66,133,244,0.35);"><i class="fa-brands fa-google" style="color:#DB4437;"></i> Continue with Google</a>
+          <button type="button" class="social-btn" onclick="comingSoon('Microsoft')" style="opacity:0.65;"><i class="fa-brands fa-microsoft" style="color:#00A4EF;"></i> Soon</button>
+          <button type="button" class="social-btn" onclick="comingSoon('Apple')" style="opacity:0.65;"><i class="fa-brands fa-apple" style="color:#111;"></i> Soon</button>
+        </div>
+        <div class="divider">or register with email</div>
+
+        <div class="f-row">
+          <div class="f-group">
+            <label class="f-label">Full Name</label>
+            <div class="input-wrap"><i class="fa-solid fa-user input-ico"></i><input type="text" id="regName" class="f-input" placeholder="Priya Sharma" required></div>
+          </div>
+          <div class="f-group">
+            <label class="f-label">I am joining as</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-id-badge input-ico"></i>
+              <select id="regRole" class="f-input" required>
+                <option value="Student" selected>Student</option>
+                <option value="Educator / Staff">Educator / Staff</option>
+                <option value="Working Professional">Working Professional</option>
+                <option value="Community Member">Community Member</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="f-row">
+          <div class="f-group">
+            <label class="f-label">Email Address</label>
+            <div class="input-wrap"><i class="fa-solid fa-envelope input-ico"></i><input type="email" id="regEmail" class="f-input" placeholder="you@email.com" required></div>
+          </div>
+          <div class="f-group">
+            <label class="f-label">Member / Student ID</label>
+            <div class="input-wrap"><i class="fa-solid fa-id-card input-ico"></i><input type="text" id="regStudentId" class="f-input" placeholder="Optional or Roll No"></div>
+          </div>
+        </div>
+
+        <div class="f-row">
+          <div class="f-group">
+            <label class="f-label">Department / Field</label>
+            <div class="input-wrap"><i class="fa-solid fa-compass input-ico"></i><input type="text" id="regDept" class="f-input" placeholder="e.g. CS, Design, General"></div>
+          </div>
+          <div class="f-group">
+            <label class="f-label">Password</label>
+            <div class="input-wrap"><i class="fa-solid fa-lock input-ico"></i><input type="password" id="regPassword" class="f-input" placeholder="Min 6 characters" minlength="6" required></div>
+          </div>
+        </div>
+
+        <div class="f-group">
+          <label class="f-label">Confirm Password</label>
+          <div class="input-wrap"><i class="fa-solid fa-shield-halved input-ico"></i><input type="password" id="regConfirmPassword" class="f-input" placeholder="Confirm password" minlength="6" required></div>
+        </div>
+
+        <div class="captcha-box">
+          <div class="captcha-head"><span><i class="fa-solid fa-shield-halved"></i> Verification CAPTCHA</span></div>
+          <div class="captcha-row">
+            <img id="regCaptchaImg" alt="CAPTCHA" onclick="refreshCaptcha('reg')">
+            <button type="button" class="cap-refresh" onclick="refreshCaptcha('reg')"><i class="fa-solid fa-rotate-right"></i></button>
+          </div>
+          <input type="text" id="regCaptchaInput" class="cap-input" placeholder="Enter code above" maxlength="6" required autocomplete="off">
+        </div>
+
+        <button type="submit" class="submit-btn" id="regSubmitBtn">Create Account <i class="fa-solid fa-check"></i></button>
+      </form>
+
+      <!-- ===== ADMIN SIGN IN ===== -->
+      <form id="adminLoginForm" style="display:none;" onsubmit="handleAdminLogin(event)">
+        <h3 class="form-title">Welcome back, Admin</h3>
+        <p class="form-sub">Sign in to manage Solivana, SOL AI, content, and student care.</p>
+
+        <div class="social-row">
+          <a href="/auth/google" class="social-btn" style="text-decoration:none;border-color:rgba(224,122,95,0.35);"><i class="fa-brands fa-google" style="color:#DB4437;"></i> Continue with Google</a>
+          <button type="button" class="social-btn" onclick="comingSoon('Microsoft')" style="opacity:0.65;"><i class="fa-brands fa-microsoft" style="color:#00A4EF;"></i> Soon</button>
+          <button type="button" class="social-btn" onclick="comingSoon('Apple')" style="opacity:0.65;"><i class="fa-brands fa-apple" style="color:#111;"></i> Soon</button>
+        </div>
+        <div class="divider">or sign in with email</div>
+
+        <div class="f-group">
+          <label class="f-label">Admin Email or ID</label>
+          <div class="input-wrap"><i class="fa-solid fa-user-shield input-ico"></i><input type="text" id="adminLoginIdentifier" class="f-input" placeholder="admin@solivana.edu" required></div>
+        </div>
+        <div class="f-group">
+          <label class="f-label">Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock input-ico"></i>
+            <input type="password" id="adminLoginPassword" class="f-input" placeholder="••••••••" required>
+            <button type="button" class="eye-btn" onclick="togglePwd('adminLoginPassword', this)"><i class="fa-solid fa-eye"></i></button>
+          </div>
+        </div>
+
+        <div class="captcha-box">
+          <div class="captcha-head"><span><i class="fa-solid fa-shield-halved"></i> Security Verification</span></div>
+          <div class="captcha-row">
+            <img id="adminLoginCaptchaImg" alt="CAPTCHA" onclick="refreshCaptcha('adminLogin')">
+            <button type="button" class="cap-refresh" onclick="refreshCaptcha('adminLogin')"><i class="fa-solid fa-rotate-right"></i></button>
+          </div>
+          <input type="text" id="adminLoginCaptchaInput" class="cap-input" placeholder="Enter code above" maxlength="6" required autocomplete="off">
+        </div>
+
+        <button type="submit" class="submit-btn" id="adminLoginSubmitBtn">Sign In to Console <i class="fa-solid fa-arrow-right"></i></button>
+        <div class="demo-chip" style="background:#FFF1EC;border-color:rgba(224,122,95,0.3);">
+          <span><strong>Demo Admin:</strong> admin@solivana.edu</span>
+          <button type="button" class="demo-fill" style="background:var(--cta);" onclick="fillDemoAdmin()">Auto-Fill</button>
+        </div>
+      </form>
+
+      <!-- ===== ADMIN REGISTER ===== -->
+      <form id="adminRegForm" style="display:none;" onsubmit="handleAdminReg(event)">
+        <h3 class="form-title">Welcome to Admin Console</h3>
+        <p class="form-sub">Create your counselor or administrator account to manage Solivana.</p>
+
+        <div class="social-row">
+          <a href="/auth/google" class="social-btn" style="text-decoration:none;border-color:rgba(224,122,95,0.35);"><i class="fa-brands fa-google" style="color:#DB4437;"></i> Continue with Google</a>
+          <button type="button" class="social-btn" onclick="comingSoon('Microsoft')" style="opacity:0.65;"><i class="fa-brands fa-microsoft" style="color:#00A4EF;"></i> Soon</button>
+          <button type="button" class="social-btn" onclick="comingSoon('Apple')" style="opacity:0.65;"><i class="fa-brands fa-apple" style="color:#111;"></i> Soon</button>
+        </div>
+        <div class="divider">or register with email</div>
+
+        <div class="f-row">
+          <div class="f-group"><label class="f-label">Full Name</label><div class="input-wrap"><i class="fa-solid fa-user input-ico"></i><input type="text" id="adminRegName" class="f-input" placeholder="e.g. Dr. Rohan Verma" required></div></div>
+          <div class="f-group"><label class="f-label">Admin ID <span style="color:#7A9E9F;font-weight:500;">(Auto-generated)</span></label><div class="input-wrap"><i class="fa-solid fa-id-badge input-ico"></i><input type="text" id="adminRegId" class="f-input" readonly style="background:#F2F7F4;color:#4F6367;font-weight:600;cursor:default;"><button type="button" class="eye-btn" title="Generate new ID" onclick="generateAdminId()"><i class="fa-solid fa-rotate-right"></i></button></div></div>
+        </div>
+        <div class="f-row">
+          <div class="f-group"><label class="f-label">Official Email</label><div class="input-wrap"><i class="fa-solid fa-envelope input-ico"></i><input type="email" id="adminRegEmail" class="f-input" placeholder="name@solivana.edu" required></div></div>
+          <div class="f-group"><label class="f-label">Role</label><div class="input-wrap"><i class="fa-solid fa-briefcase input-ico"></i><input type="text" id="adminRegRole" class="f-input" placeholder="e.g. Counselor / Admin" required></div></div>
+        </div>
+        <div class="f-row">
+          <div class="f-group">
+            <label class="f-label">Department</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-building input-ico"></i>
+              <input type="text" id="adminRegDept" class="f-input" list="adminDeptSuggestions" placeholder="e.g. Student Counseling & Wellness" required>
+              <datalist id="adminDeptSuggestions">
+                <option value="Student Counseling & Wellness">
+                <option value="Psychology & Behavioral Sciences">
+                <option value="Psychiatry & Medical Care">
+                <option value="Student Affairs & Support">
+                <option value="Faculty Advisory">
+                <option value="Administration & Operations">
+                <option value="Computer Science & Engineering">
+              </datalist>
+            </div>
+          </div>
+          <div class="f-group"><label class="f-label">Password</label><div class="input-wrap"><i class="fa-solid fa-lock input-ico"></i><input type="password" id="adminRegPassword" class="f-input" placeholder="Min 6 characters" minlength="6" required></div></div>
+        </div>
+        <div class="f-group"><label class="f-label">Confirm Password</label><div class="input-wrap"><i class="fa-solid fa-shield-halved input-ico"></i><input type="password" id="adminRegConfirmPassword" class="f-input" minlength="6" required></div></div>
+
+        <div class="captcha-box">
+          <div class="captcha-head"><span><i class="fa-solid fa-shield-halved"></i> Verification CAPTCHA</span></div>
+          <div class="captcha-row">
+            <img id="adminRegCaptchaImg" alt="CAPTCHA" onclick="refreshCaptcha('adminReg')">
+            <button type="button" class="cap-refresh" onclick="refreshCaptcha('adminReg')"><i class="fa-solid fa-rotate-right"></i></button>
+          </div>
+          <input type="text" id="adminRegCaptchaInput" class="cap-input" placeholder="Enter code above" maxlength="6" required autocomplete="off">
+        </div>
+
+        <button type="submit" class="submit-btn" id="adminRegSubmitBtn">Complete Registration <i class="fa-solid fa-check"></i></button>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    let currentPortal = 'member';
+    let currentTab = 'login';
+
+    function showAlert(msg, isError = true) {
+      const box = document.getElementById('authAlert');
+      box.textContent = msg;
+      box.className = 'alert-msg ' + (isError ? 'error' : 'success');
+    }
+
+    function comingSoon(provider) {
+      showAlert(provider + ' Sign-In is coming soon. Please use Continue with Google or email for now.', false);
+    }
+
+    const oauthStatus = new URLSearchParams(location.search).get('oauth');
+    if (oauthStatus === 'unconfigured') {
+      showAlert('Google Sign-In is wired up! Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to your .env file to activate live Google login.', false);
+    } else if (oauthStatus === 'failed') {
+      showAlert('Google Sign-In could not be completed. Please try again or sign in with email.', true);
+    }
+
+    function togglePwd(id, btn) {
+      const el = document.getElementById(id);
+      const ico = btn.querySelector('i');
+      if (el.type === 'password') { el.type = 'text'; ico.classList.replace('fa-eye', 'fa-eye-slash'); }
+      else { el.type = 'password'; ico.classList.replace('fa-eye-slash', 'fa-eye'); }
+    }
+
+    function refreshCaptcha(kind) {
+      const map = { login: 'loginCaptchaImg', reg: 'regCaptchaImg', adminLogin: 'adminLoginCaptchaImg', adminReg: 'adminRegCaptchaImg' };
+      const img = document.getElementById(map[kind] || 'loginCaptchaImg');
+      if (img) img.src = '/api/captcha-image?' + Date.now();
+    }
+
+    function updateView() {
+      const pane = document.getElementById('authPane');
+      document.getElementById('portalMemberBtn').className = 'portal-btn' + (currentPortal === 'member' ? ' active-member' : '');
+      document.getElementById('portalAdminBtn').className = 'portal-btn' + (currentPortal === 'admin' ? ' active-admin' : '');
+      pane.classList.toggle('admin-theme', currentPortal === 'admin');
+      document.getElementById('tabLoginBtn').classList.toggle('active', currentTab === 'login');
+      document.getElementById('tabRegBtn').classList.toggle('active', currentTab === 'register');
+      document.getElementById('tabRegBtn').textContent = currentPortal === 'admin' ? 'Register Admin' : 'Create Account';
+      document.getElementById('authAlert').className = 'alert-msg';
+
+      const forms = {
+        member_login: 'memberLoginForm',
+        member_register: 'memberRegForm',
+        admin_login: 'adminLoginForm',
+        admin_register: 'adminRegForm',
+      };
+      Object.values(forms).forEach(id => { document.getElementById(id).style.display = 'none'; });
+      document.getElementById(forms[currentPortal + '_' + currentTab]).style.display = 'block';
+
+      const caps = { member_login: 'login', member_register: 'reg', admin_login: 'adminLogin', admin_register: 'adminReg' };
+      refreshCaptcha(caps[currentPortal + '_' + currentTab]);
+    }
+
+    function generateAdminId() {
+      const year = new Date().getFullYear();
+      const code = Math.floor(1000 + Math.random() * 9000);
+      const el = document.getElementById('adminRegId');
+      if (el) el.value = 'ADM-' + year + '-' + code;
+    }
+    generateAdminId();
+
+    function switchPortal(p) { currentPortal = p; if (p === 'admin') generateAdminId(); updateView(); }
+    function switchTab(t) { currentTab = t; updateView(); }
+
+    function fillDemoMember() {
+      document.getElementById('loginIdentifier').value = 'student@solivana.edu';
+      document.getElementById('loginPassword').value = 'password123';
+      document.getElementById('loginCaptchaInput').focus();
+      showAlert('Demo member filled! Type the CAPTCHA code above to sign in.', false);
+    }
+
+    function fillDemoAdmin() {
+      document.getElementById('adminLoginIdentifier').value = 'admin@solivana.edu';
+      document.getElementById('adminLoginPassword').value = 'adminpassword123';
+      document.getElementById('adminLoginCaptchaInput').focus();
+      showAlert('Demo admin filled! Type the CAPTCHA code above to sign in.', false);
+    }
+
+    async function handleMemberLogin(e) {
+      e.preventDefault();
+      const res = await fetch('/api/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identifier: document.getElementById('loginIdentifier').value.trim(),
+          password: document.getElementById('loginPassword').value,
+          captcha: document.getElementById('loginCaptchaInput').value.trim(),
+        }),
+      });
+      const d = await res.json();
+      if (d.success) { showAlert('Welcome back! Opening Solivana…', false); setTimeout(() => location.href = d.redirect || '/', 450); }
+      else { showAlert(d.message || 'Sign in failed.'); refreshCaptcha('login'); document.getElementById('loginCaptchaInput').value = ''; }
+    }
+
+    async function handleMemberReg(e) {
+      e.preventDefault();
+      const pw = document.getElementById('regPassword').value;
+      if (pw !== document.getElementById('regConfirmPassword').value) { showAlert('Passwords do not match.'); return; }
+      const role = document.getElementById('regRole').value;
+      const res = await fetch('/api/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('regName').value.trim(),
+          email: document.getElementById('regEmail').value.trim(),
+          student_id: document.getElementById('regStudentId').value.trim() || 'SOL-' + Math.floor(1000 + Math.random() * 9000),
+          department: document.getElementById('regDept').value.trim() || role,
+          year: role,
+          password: pw,
+          captcha: document.getElementById('regCaptchaInput').value.trim(),
+        }),
+      });
+      const d = await res.json();
+      if (d.success) { showAlert('Account created! Entering Solivana…', false); setTimeout(() => location.href = d.redirect || '/', 500); }
+      else { showAlert(d.message || 'Registration failed.'); refreshCaptcha('reg'); }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const res = await fetch('/api/admin/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identifier: document.getElementById('adminLoginIdentifier').value.trim(),
+          password: document.getElementById('adminLoginPassword').value,
+          captcha: document.getElementById('adminLoginCaptchaInput').value.trim(),
+        }),
+      });
+      const d = await res.json();
+      if (d.success) { showAlert('Opening Admin Console…', false); setTimeout(() => location.href = d.redirect || '/admin', 450); }
+      else { showAlert(d.message || 'Admin login failed.'); refreshCaptcha('adminLogin'); }
+    }
+
+    async function handleAdminReg(e) {
+      e.preventDefault();
+      const pw = document.getElementById('adminRegPassword').value;
+      if (pw !== document.getElementById('adminRegConfirmPassword').value) { showAlert('Passwords do not match.'); return; }
+      const res = await fetch('/api/admin/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('adminRegName').value.trim(),
+          email: document.getElementById('adminRegEmail').value.trim(),
+          admin_id: document.getElementById('adminRegId').value.trim(),
+          role_title: document.getElementById('adminRegRole').value.trim(),
+          department: document.getElementById('adminRegDept').value.trim(),
+          password: pw,
+          captcha: document.getElementById('adminRegCaptchaInput').value.trim(),
+        }),
+      });
+      const d = await res.json();
+      if (d.success) { showAlert('Admin account created!', false); setTimeout(() => location.href = d.redirect || '/admin', 500); }
+      else { showAlert(d.message || 'Registration failed.'); refreshCaptcha('adminReg'); }
+    }
+
+    if (new URLSearchParams(location.search).get('portal') === 'admin') {
+      currentPortal = 'admin';
+      updateView();
+    }
+  </script>
+</body>
+</html>

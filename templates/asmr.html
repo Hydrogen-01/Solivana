@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASMR &amp; Ambient Audio — Solivana</title>
+  <link rel="icon" type="image/png" href="/static/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .asmr-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .asmr-bg-img {
+      position: absolute;
+      inset: -30px;
+      background: url('/static/images/asmr-bg.jpg') center/cover no-repeat;
+      filter: blur(14px) saturate(0.95);
+      transform: scale(1.1);
+      opacity: 0.72;
+    }
+    .asmr-bg-wash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(60% 50% at 20% 20%, rgba(255, 255, 255, 0.36) 0%, transparent 65%),
+        linear-gradient(155deg, rgba(242, 238, 250, 0.62) 0%, rgba(232, 244, 248, 0.64) 55%, rgba(247, 244, 250, 0.72) 100%);
+    }
+
+    .asmr-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    .asmr-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 28px;
+    }
+    .asmr-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(79, 99, 103, 0.14);
+      color: #4F6367;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      backdrop-filter: blur(10px);
+    }
+    body.solivana-inner .asmr-header h1 {
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #2F3E42 !important;
+      margin-bottom: 8px;
+    }
+    .asmr-header p {
+      color: #4A5A60;
+      font-size: 0.96rem;
+      line-height: 1.56;
+    }
+
+    .quick-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 32px;
+    }
+    .qa-pill {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(79, 99, 103, 0.16);
+      background: rgba(255, 255, 255, 0.80);
+      color: #3B4D51;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(10px);
+      transition: all 0.18s ease;
+    }
+    .qa-pill:hover, .qa-pill.active {
+      background: #4F6367;
+      color: #fff;
+      border-color: #4F6367;
+      transform: translateY(-1px);
+    }
+    .qa-pill.cta {
+      background: #E07A5F;
+      color: #fff;
+      border-color: #E07A5F;
+    }
+
+    .sec-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #3B4D51;
+      margin-bottom: 12px;
+    }
+
+    /* Interactive Sound Cards Grid */
+    .asmr-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 38px;
+    }
+    .sound-tile {
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 14px 34px rgba(79, 99, 103, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .sound-tile:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 44px rgba(79, 99, 103, 0.18);
+    }
+    .sound-tile.playing {
+      border-color: #7A9E9F;
+      background: rgba(255, 255, 255, 0.92);
+    }
+    .tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tile-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #4F6367 0%, #7A9E9F 100%);
+      color: #fff;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tile-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(122, 158, 159, 0.16);
+      color: #3B4D51;
+    }
+    body.solivana-inner .sound-tile h3 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #2F3E42 !important;
+      margin: 2px 0 0;
+    }
+    .sound-tile p {
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: #5E7074;
+    }
+    .tile-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .play-round {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: #4F6367;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.16s ease, transform 0.16s ease;
+    }
+    .play-round:hover { background: #E07A5F; transform: scale(1.06); }
+    .sound-tile.playing .play-round { background: #E07A5F; }
+    .tile-vol {
+      flex: 1;
+      accent-color: #7A9E9F;
+      cursor: pointer;
+    }
+    .tile-pct {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #4F6367;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    /* ASMR Video Cards */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .video-card {
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(79, 99, 103, 0.12);
+      transition: transform 0.22s ease;
+    }
+    .video-card:hover { transform: translateY(-5px); }
+    .video-frame {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      background: #1e293b;
+    }
+    .video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .video-body {
+      padding: 16px 18px;
+    }
+    body.solivana-inner .video-body h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2F3E42 !important;
+      margin-bottom: 4px;
+    }
+    .video-body p {
+      font-size: 0.81rem;
+      color: #5E7074;
+    }
+  </style>
+</head>
+<body>
+  <div class="asmr-bg" aria-hidden="true">
+    <div class="asmr-bg-img"></div>
+    <div class="asmr-bg-wash"></div>
+  </div>
+  <nav class="navbar"></nav>
+
+  <main class="asmr-main">
+    <div class="asmr-header">
+      <div class="asmr-eyebrow"><i class="fa-solid fa-headphones"></i> ASMR &amp; Ambient Audio</div>
+      <h1>Gentle triggers &amp; calm soundscapes.</h1>
+      <p>Layer multiple ambient sounds with real-time volume sliders, or watch curated calming ASMR sessions to melt sensory overload.</p>
+    </div>
+
+    <div class="quick-bar">
+      <button type="button" class="qa-pill" onclick="applyPreset('cozy')"><i class="fa-solid fa-mug-hot"></i> Cozy Rain + Fire</button>
+      <button type="button" class="qa-pill" onclick="applyPreset('focus')"><i class="fa-solid fa-brain"></i> Study Focus Mix</button>
+      <button type="button" class="qa-pill" onclick="applyPreset('ocean')"><i class="fa-solid fa-water"></i> Ocean Drift</button>
+      <button type="button" class="qa-pill" onclick="stopAllSounds()"><i class="fa-solid fa-stop"></i> Stop All</button>
+      {% if is_admin %}
+      <a href="/admin#content" class="qa-pill" style="text-decoration:none;"><i class="fa-solid fa-pen-to-square"></i> Manage Videos</a>
+      {% endif %}
+      <button type="button" class="qa-pill cta" onclick="if(window.openSaathiPopup) window.openSaathiPopup();"><i class="fa-solid fa-comments"></i> Talk to SOL</button>
+    </div>
+
+    <div class="sec-tag">1. Interactive Soundscape Mixer (Layer &amp; Slide Live)</div>
+    <div class="asmr-cards" id="soundGrid">
+      <div class="sound-tile" data-id="rain">
+        <div class="tile-top">
+          <div class="tile-icon"><i class="fa-solid fa-cloud-rain"></i></div>
+          <span class="tile-tag">Nature</span>
+        </div>
+        <h3>Soft Rain on Leaves</h3>
+        <p>Gentle rainfall over a quiet canopy to soften racing thoughts.</p>
+        <div class="tile-controls">
+          <button type="button" class="play-round" onclick="toggleSound('rain')"><i class="fa-solid fa-play"></i></button>
+          <input type="range" min="0" max="100" value="50" class="tile-vol" oninput="setSoundVol('rain', this.value)">
+          <span class="tile-pct" id="pct-rain">50%</span>
+        </div>
+      </div>
+
+      <div class="sound-tile" data-id="fire">
+        <div class="tile-top">
+          <div class="tile-icon" style="background:linear-gradient(135deg,#B85D43 0%,#E07A5F 100%);"><i class="fa-solid fa-fire"></i></div>
+          <span class="tile-tag">Cozy</span>
+        </div>
+        <h3>Warm Fireplace</h3>
+        <p>Low comforting rumble with soft crackling hearth texture.</p>
+        <div class="tile-controls">
+          <button type="button" class="play-round" onclick="toggleSound('fire')"><i class="fa-solid fa-play"></i></button>
+          <input type="range" min="0" max="100" value="45" class="tile-vol" oninput="setSoundVol('fire', this.value)">
+          <span class="tile-pct" id="pct-fire">45%</span>
+        </div>
+      </div>
+
+      <div class="sound-tile" data-id="ocean">
+        <div class="tile-top">
+          <div class="tile-icon" style="background:linear-gradient(135deg,#3B5F70 0%,#7A9E9F 100%);"><i class="fa-solid fa-water"></i></div>
+          <span class="tile-tag">Sleep</span>
+        </div>
+        <h3>Ocean Tide &amp; Waves</h3>
+        <p>Slow, rhythmic shoreline swells that pace your breathing.</p>
+        <div class="tile-controls">
+          <button type="button" class="play-round" onclick="toggleSound('ocean')"><i class="fa-solid fa-play"></i></button>
+          <input type="range" min="0" max="100" value="50" class="tile-vol" oninput="setSoundVol('ocean', this.value)">
+          <span class="tile-pct" id="pct-ocean">50%</span>
+        </div>
+      </div>
+
+      <div class="sound-tile" data-id="lofi">
+        <div class="tile-top">
+          <div class="tile-icon" style="background:linear-gradient(135deg,#6B5B8C 0%,#9A88B8 100%);"><i class="fa-solid fa-music"></i></div>
+          <span class="tile-tag">Focus</span>
+        </div>
+        <h3>Lo-Fi Warm Hum</h3>
+        <p>Soft harmonic chord pad for calm late-night study sessions.</p>
+        <div class="tile-controls">
+          <button type="button" class="play-round" onclick="toggleSound('lofi')"><i class="fa-solid fa-play"></i></button>
+          <input type="range" min="0" max="100" value="35" class="tile-vol" oninput="setSoundVol('lofi', this.value)">
+          <span class="tile-pct" id="pct-lofi">35%</span>
+        </div>
+      </div>
+
+      <div class="sound-tile" data-id="breeze">
+        <div class="tile-top">
+          <div class="tile-icon" style="background:linear-gradient(135deg,#5A7D6C 0%,#8BA88E 100%);"><i class="fa-solid fa-wind"></i></div>
+          <span class="tile-tag">Nature</span>
+        </div>
+        <h3>Forest Breeze</h3>
+        <p>Airy wind drifting gently through leaves for grounding focus.</p>
+        <div class="tile-controls">
+          <button type="button" class="play-round" onclick="toggleSound('breeze')"><i class="fa-solid fa-play"></i></button>
+          <input type="range" min="0" max="100" value="40" class="tile-vol" oninput="setSoundVol('breeze', this.value)">
+          <span class="tile-pct" id="pct-breeze">40%</span>
+        </div>
+      </div>
+
+      <div class="sound-tile" data-id="velvet">
+        <div class="tile-top">
+          <div class="tile-icon" style="background:linear-gradient(135deg,#3B4D51 0%,#5E7074 100%);"><i class="fa-solid fa-wave-square"></i></div>
+          <span class="tile-tag">Sleep</span>
+        </div>
+        <h3>Deep Velvet Noise</h3>
+        <p>Smooth brown noise blanket that masks background distractions.</p>
+        <div class="tile-controls">
+          <button type="button" class="play-round" onclick="toggleSound('velvet')"><i class="fa-solid fa-play"></i></button>
+          <input type="range" min="0" max="100" value="45" class="tile-vol" oninput="setSoundVol('velvet', this.value)">
+          <span class="tile-pct" id="pct-velvet">45%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-tag">2. Watch Relaxing ASMR &amp; Ambient Videos</div>
+    <div class="video-grid" id="asmrVideoGrid">
+      <div style="color:#4F6367;font-size:0.9rem;">Loading ASMR videos…</div>
+    </div>
+  </main>
+
+  <script>
+    // Native HTML5 <audio loop> powered by in-memory WAV Blob URLs
+    // (100% reliable sound across Safari, Chrome, Firefox & iOS!)
+    const players = {};
+    const sampleRate = 22050;
+    const durationSec = 4;
+
+    function buildWavBlobUrl(type) {
+      const numSamples = sampleRate * durationSec;
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      let last = 0;
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        let s = 0;
+        const w = Math.random() * 2 - 1;
+        if (type === 'rain') {
+          last = (last + 0.14 * w) / 1.14;
+          s = last * 1.9 + w * 0.08;
+        } else if (type === 'fire') {
+          last = (last + 0.04 * w) / 1.04;
+          s = last * 2.2 + (Math.random() > 0.996 ? (Math.random() - 0.5) * 0.85 : 0);
+        } else if (type === 'ocean') {
+          const swell = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(2 * Math.PI * t / durationSec));
+          last = (last + 0.09 * w) / 1.09;
+          s = last * 2.4 * swell;
+        } else if (type === 'lofi') {
+          s = (Math.sin(2 * Math.PI * 220 * t) * 0.22 +
+               Math.sin(2 * Math.PI * 277.18 * t) * 0.16 +
+               Math.sin(2 * Math.PI * 329.63 * t) * 0.14) *
+              (0.8 + 0.2 * Math.sin(2 * Math.PI * t / durationSec));
+        } else if (type === 'breeze') {
+          const gust = 0.5 + 0.5 * Math.sin(2 * Math.PI * t / durationSec);
+          last = (last + 0.07 * w) / 1.07;
+          s = last * 1.8 * gust;
+        } else {
+          last = (last + 0.025 * w) / 1.025;
+          s = last * 2.6;
+        }
+        // Smooth loop crossfade at edges to prevent clicks
+        const fade = Math.min(1, i / 400, (numSamples - 1 - i) / 400);
+        const clamped = Math.max(-0.95, Math.min(0.95, s * fade));
+        view.setInt16(44 + i * 2, clamped * 32767, true);
+      }
+      return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+    }
+
+    function getPlayer(id) {
+      if (players[id]) return players[id];
+      const audio = document.createElement('audio');
+      audio.src = buildWavBlobUrl(id);
+      audio.loop = true;
+      audio.preload = 'auto';
+      players[id] = audio;
+      return audio;
+    }
+
+    function updateTileUI(id, isPlaying) {
+      const tile = document.querySelector(`.sound-tile[data-id="${id}"]`);
+      if (!tile) return;
+      tile.classList.toggle('playing', isPlaying);
+      const icon = tile.querySelector('.play-round i');
+      if (icon) icon.className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+      const tag = tile.querySelector('.tile-tag');
+      if (tag) {
+        if (!tag.dataset.base) tag.dataset.base = tag.textContent;
+        tag.textContent = isPlaying ? 'Playing' : tag.dataset.base;
+      }
+    }
+
+    function toggleSound(id, forcePlay) {
+      const audio = getPlayer(id);
+      const tile = document.querySelector(`.sound-tile[data-id="${id}"]`);
+      const vol = (Number(tile.querySelector('.tile-vol').value) || 50) / 100;
+      const shouldPlay = typeof forcePlay === 'boolean' ? forcePlay : audio.paused;
+      audio.volume = Math.max(0.05, Math.min(1, vol));
+      if (shouldPlay) {
+        audio.play().then(() => updateTileUI(id, true)).catch(() => updateTileUI(id, false));
+      } else {
+        audio.pause();
+        updateTileUI(id, false);
+      }
+    }
+
+    function setSoundVol(id, val) {
+      const vol = Number(val);
+      document.getElementById('pct-' + id).textContent = vol + '%';
+      const audio = getPlayer(id);
+      audio.volume = Math.max(0, Math.min(1, vol / 100));
+      if (vol > 0 && audio.paused) {
+        audio.play().then(() => updateTileUI(id, true)).catch(() => {});
+      } else if (vol === 0 && !audio.paused) {
+        audio.pause();
+        updateTileUI(id, false);
+      }
+    }
+
+    function stopAllSounds() {
+      Object.keys(players).forEach(id => toggleSound(id, false));
+    }
+
+    function applyPreset(name) {
+      stopAllSounds();
+      if (name === 'cozy') { toggleSound('rain', true); toggleSound('fire', true); }
+      if (name === 'focus') { toggleSound('lofi', true); toggleSound('breeze', true); }
+      if (name === 'ocean') { toggleSound('ocean', true); toggleSound('velvet', true); }
+    }
+
+    async function loadAsmrVideos() {
+      const grid = document.getElementById('asmrVideoGrid');
+      try {
+        const res = await fetch('/api/content/asmr_videos');
+        const data = await res.json();
+        const items = data.items || [];
+        if (!items.length) {
+          grid.innerHTML = '<div style="color:#4F6367;font-size:0.9rem;">No ASMR videos added yet.</div>';
+          return;
+        }
+        grid.innerHTML = items.map(v => `
+          <div class="video-card">
+            <div class="video-frame">
+              <iframe src="${v.url}" title="${(v.title || '').replace(/"/g, '&quot;')}" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div class="video-body">
+              <h3>${v.title || ''}</h3>
+              <p>${v.description || ''}</p>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        grid.innerHTML = '<div style="color:#4F6367;font-size:0.9rem;">Could not load videos right now.</div>';
+      }
+    }
+    loadAsmrVideos();
+  </script>
+  <script src="/static/js/saathi-widget.js?v=7"></script>
+  <script src="script.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Secrets & local config/data
+.env
+instance/
+instance/config.py
+instance/users.json
+instance/admins.json
+instance/settings.json
+instance/chats.db
+instance/messages.json
+
+# Large offline LLM model (do not push to Git / cloud hosts)
+models/*.gguf
+
+# Python environments, editor config & caches
+venv/
+.venv/
+.vscode/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.virtual_documents/

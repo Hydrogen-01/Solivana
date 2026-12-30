@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sleep &amp; Insomnia Sanctuary — Solivana</title>
+  <link rel="icon" type="image/png" href="/static/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Night-safe moonlight blurred gradient background */
+    .sleep-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .sleep-bg-img {
+      position: absolute;
+      inset: -24px;
+      background: url('/static/images/sleep-bg.jpg') center/cover no-repeat;
+      filter: blur(7px) brightness(0.82);
+      transform: scale(1.06);
+    }
+    .sleep-bg-wash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(60% 45% at 50% 25%, rgba(186, 206, 224, 0.16) 0%, transparent 65%),
+        linear-gradient(180deg, rgba(11, 18, 28, 0.56) 0%, rgba(18, 29, 41, 0.72) 55%, rgba(10, 15, 22, 0.88) 100%);
+    }
+
+    /* Force crystal-clear moonlight readability over solivana-shell.js globals */
+    body.solivana-inner .sleep-main,
+    body.solivana-inner .sleep-main p,
+    body.solivana-inner .sleep-main label,
+    body.solivana-inner .sleep-main span {
+      color: #E7EEF2;
+    }
+    body.solivana-inner .sleep-main h1,
+    body.solivana-inner .sleep-main h2,
+    body.solivana-inner .sleep-main h3,
+    body.solivana-inner .sleep-header h1,
+    body.solivana-inner .night-card h3 {
+      color: #F4F7F9 !important;
+    }
+    body.solivana-inner .night-card {
+      background: rgba(16, 26, 38, 0.74) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+    body.solivana-inner .sleep-textarea::placeholder {
+      color: rgba(203, 217, 226, 0.62) !important;
+    }
+    /* Dim yellowish eye-protection Reading Mode */
+    body.sleep-reading-mode .night-card {
+      background: rgba(243, 229, 190, 0.92) !important;
+      border-color: rgba(122, 95, 51, 0.28) !important;
+    }
+    body.sleep-reading-mode .sleep-main,
+    body.sleep-reading-mode .sleep-main p,
+    body.sleep-reading-mode .sleep-main label,
+    body.sleep-reading-mode .sleep-main span,
+    body.sleep-reading-mode .sleep-main h1,
+    body.sleep-reading-mode .sleep-main h3,
+    body.sleep-reading-mode .night-card h3 {
+      color: #3B3120 !important;
+    }
+    body.sleep-reading-mode .sleep-header h1,
+    body.sleep-reading-mode .sleep-header p,
+    body.sleep-reading-mode .section-tag {
+      color: #F4E7C3 !important;
+    }
+    body.sleep-reading-mode .mixer-row,
+    body.sleep-reading-mode .checklist-item {
+      background: rgba(122, 95, 51, 0.10) !important;
+      border-color: rgba(122, 95, 51, 0.18) !important;
+    }
+    body.sleep-reading-mode .sleep-bg-wash {
+      background: linear-gradient(180deg, rgba(44, 34, 20, 0.62) 0%, rgba(30, 24, 15, 0.78) 100%) !important;
+    }
+
+    /* Extra dim night comfort veil */
+    .dim-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.55);
+      z-index: 500;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .dim-overlay.active { opacity: 1; }
+
+    /* Make shell nav soft & readable over dark moonlight */
+    body.solivana-inner .sv-shell-nav {
+      background: rgba(12, 20, 30, 0.48) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+    }
+    body.solivana-inner .sv-brand { color: #EEF4F7 !important; }
+    body.solivana-inner .sv-pill-bar {
+      background: rgba(255, 255, 255, 0.10) !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+    }
+    body.solivana-inner .sv-pill-bar a { color: rgba(238, 244, 247, 0.85) !important; }
+    body.solivana-inner .sv-pill-bar a.active {
+      background: rgba(122, 158, 159, 0.65) !important;
+      color: #FFFFFF !important;
+    }
+
+    .sleep-main {
+      position: relative;
+      z-index: 2;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 40px 24px 100px;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #E7EEF2;
+    }
+
+    .sleep-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 32px;
+    }
+    .sleep-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #CBD9E2;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      backdrop-filter: blur(8px);
+    }
+    .sleep-header h1 {
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #F4F7F9 !important;
+      margin-bottom: 10px;
+    }
+    .sleep-header p {
+      font-size: 0.96rem;
+      line-height: 1.58;
+      color: rgba(226, 236, 242, 0.80);
+    }
+
+    .quick-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 34px;
+    }
+    .moon-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      background: rgba(255, 255, 255, 0.10);
+      color: #EEF4F7;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(10px);
+      transition: all 0.18s ease;
+    }
+    .moon-btn:hover {
+      background: rgba(122, 158, 159, 0.42);
+      border-color: rgba(122, 158, 159, 0.7);
+      transform: translateY(-1px);
+    }
+    .moon-btn.active,
+    .moon-btn.primary {
+      background: #7A9E9F;
+      border-color: #7A9E9F;
+      color: #FFFFFF;
+    }
+    .moon-btn.cta {
+      background: #E07A5F;
+      border-color: #E07A5F;
+      color: #FFFFFF;
+    }
+
+    .section-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #B4C8D4;
+      margin-bottom: 12px;
+    }
+
+    /* Dark frosted glass cards */
+    .sleep-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .night-card {
+      background: rgba(22, 34, 48, 0.60);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .night-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(122, 158, 159, 0.45);
+    }
+    .night-card h3 {
+      font-size: 1.06rem;
+      font-weight: 600;
+      color: #F4F7F9 !important;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .night-card p {
+      font-size: 0.84rem;
+      line-height: 1.52;
+      color: rgba(220, 232, 240, 0.78);
+    }
+
+    .mixer-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .mixer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #EEF4F7;
+    }
+    .night-slider {
+      width: 100%;
+      accent-color: #7A9E9F;
+      cursor: pointer;
+    }
+
+    .timer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .sleep-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #DCE6ED;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sleep-chip.active {
+      background: #7A9E9F;
+      color: #fff;
+      border-color: #7A9E9F;
+    }
+
+    /* Two-column Tools Row */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 820px) {
+      .tools-grid { grid-template-columns: 1fr; }
+    }
+
+    .sleep-textarea, .sleep-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(10, 16, 24, 0.45);
+      color: #F4F7F9;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .sleep-textarea:focus, .sleep-input:focus {
+      border-color: #7A9E9F;
+    }
+
+    .cycle-results {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .cycle-pill {
+      padding: 7px 13px;
+      border-radius: 12px;
+      background: rgba(122, 158, 159, 0.22);
+      border: 1px solid rgba(122, 158, 159, 0.45);
+      font-size: 0.82rem;
+      color: #F4F7F9;
+      font-weight: 600;
+    }
+
+    /* Mini 4-7-8 Breathing Orb */
+    .mini-orb {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      margin: 6px auto;
+      background: radial-gradient(circle at 38% 35%, #D9E8F0 0%, #7A9E9F 55%, #3B4D51 100%);
+      box-shadow: 0 0 36px rgba(164, 200, 214, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #162230;
+      font-weight: 700;
+      transition: transform 1s ease-in-out;
+    }
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 0.84rem;
+      color: #E2ECF2;
+      cursor: pointer;
+    }
+    .checklist-item input { accent-color: #7A9E9F; width: 16px; height: 16px; }
+  </style>
+</head>
+<body>
+  <div class="sleep-bg" aria-hidden="true">
+    <div class="sleep-bg-img"></div>
+    <div class="sleep-bg-wash"></div>
+  </div>
+  <div class="dim-overlay" id="dimOverlay"></div>
+
+  <nav class="navbar"></nav>
+
+  <main class="sleep-main">
+    <div class="sleep-header">
+      <div class="sleep-eyebrow"><i class="fa-solid fa-moon"></i> Sleep &amp; Insomnia Relief</div>
+      <h1>Rest easier tonight.</h1>
+      <p>Low-glare tools designed for sleepless nights. Mix soothing ambient audio with an auto-fade timer, listen to a calm wind-down guide, or park racing thoughts until morning.</p>
+    </div>
+
+    <div class="quick-bar">
+      <button type="button" class="moon-btn primary" onclick="toggleAllNightSounds()" id="playAllBtn">
+        <i class="fa-solid fa-play"></i> Start Night Rain
+      </button>
+      <button type="button" class="moon-btn" onclick="toggleWindDownVoice()" id="voiceGuideBtn">
+        <i class="fa-solid fa-headphones"></i> Guided Sleep Voice
+      </button>
+      <button type="button" class="moon-btn" onclick="toggleDimMode()" id="dimBtn">
+        <i class="fa-solid fa-circle-half-stroke"></i> Dim Screen
+      </button>
+      <button type="button" class="moon-btn" onclick="toggleReadingMode()" id="readingBtn">
+        <i class="fa-solid fa-book-open"></i> Reading Mode
+      </button>
+      <button type="button" class="moon-btn cta" onclick="if(window.openSaathiPopup) window.openSaathiPopup();">
+        <i class="fa-solid fa-comments"></i> Talk to SOL
+      </button>
+    </div>
+
+    <!-- Ambient Sound Mixer -->
+    <div class="section-tag">1. Night Soundscape Mixer (Mix &amp; Slide Live)</div>
+    <div class="night-card" style="margin-bottom:26px;">
+      <div class="sleep-grid" style="margin-bottom:6px;">
+        <div class="mixer-row">
+          <div class="mixer-head"><span><i class="fa-solid fa-cloud-rain" style="color:#9CC2CF;margin-right:6px;"></i>Night Rain</span><span id="v-rain">0%</span></div>
+          <input type="range" min="0" max="100" value="0" class="night-slider" oninput="setMix('rain', this.value)">
+        </div>
+        <div class="mixer-row">
+          <div class="mixer-head"><span><i class="fa-solid fa-wave-square" style="color:#B4C8D4;margin-right:6px;"></i>Deep Brown Noise</span><span id="v-brown">0%</span></div>
+          <input type="range" min="0" max="100" value="0" class="night-slider" oninput="setMix('brown', this.value)">
+        </div>
+        <div class="mixer-row">
+          <div class="mixer-head"><span><i class="fa-solid fa-water" style="color:#7A9E9F;margin-right:6px;"></i>Ocean Swell</span><span id="v-ocean">0%</span></div>
+          <input type="range" min="0" max="100" value="0" class="night-slider" oninput="setMix('ocean', this.value)">
+        </div>
+        <div class="mixer-row">
+          <div class="mixer-head"><span><i class="fa-solid fa-music" style="color:#E0A48F;margin-right:6px;"></i>Midnight Warm Pad</span><span id="v-pad">0%</span></div>
+          <input type="range" min="0" max="100" value="0" class="night-slider" oninput="setMix('pad', this.value)">
+        </div>
+      </div>
+
+      <div class="timer-row">
+        <span style="font-size:0.8rem;color:#B4C8D4;font-weight:600;margin-right:4px;">Auto-Fade Sleep Timer:</span>
+        <button type="button" class="sleep-chip active" onclick="setSleepTimer(0, this)">Continuous</button>
+        <button type="button" class="sleep-chip" onclick="setSleepTimer(15, this)">15 min</button>
+        <button type="button" class="sleep-chip" onclick="setSleepTimer(30, this)">30 min</button>
+        <button type="button" class="sleep-chip" onclick="setSleepTimer(45, this)">45 min</button>
+        <button type="button" class="sleep-chip" onclick="setSleepTimer(60, this)">60 min</button>
+        <span id="sleepTimerStatus" style="margin-left:auto;font-size:0.8rem;color:#CBD9E2;"></span>
+      </div>
+    </div>
+
+    <!-- Insomnia Relief Tools -->
+    <div class="section-tag">2. Relief Tools for Sleepless Nights</div>
+    <div class="tools-grid">
+      <!-- 4-7-8 Breathing -->
+      <div class="night-card" style="text-align:center;">
+        <h3 style="justify-content:center;"><i class="fa-solid fa-wind" style="color:#9CC2CF;"></i> 4-7-8 Sleep Breath</h3>
+        <p>A gentle slowing rhythm that signals your nervous system it is safe to rest.</p>
+        <div class="mini-orb" id="sleepOrb">
+          <span id="sleepOrbLabel" style="font-size:0.78rem;">Ready</span>
+          <span id="sleepOrbNum" style="font-size:1.35rem;">4-7-8</span>
+        </div>
+        <div style="display:flex;justify-content:center;gap:8px;">
+          <button type="button" class="moon-btn primary" id="sleepBreathBtn" onclick="toggleSleepBreath()">Start 4-7-8</button>
+        </div>
+      </div>
+
+      <!-- Worry Dump -->
+      <div class="night-card">
+        <h3><i class="fa-solid fa-feather-pointed" style="color:#E0A48F;"></i> Midnight Worry Dump</h3>
+        <p>Write down what keeps looping in your mind, then tuck it away privately so your brain can let go for tonight.</p>
+        <textarea id="worryInput" class="sleep-textarea" rows="3" placeholder="e.g. Tomorrow's presentation, texts I need to reply to..."></textarea>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="moon-btn primary" onclick="releaseWorries()"><i class="fa-solid fa-moon"></i> Release for tonight</button>
+          <span id="worryStatus" style="font-size:0.78rem;color:#B4C8D4;"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tools-grid">
+      <!-- Sleep Cycle Calculator -->
+      <div class="night-card">
+        <h3><i class="fa-solid fa-clock" style="color:#9CC2CF;"></i> Sleep Cycle Calculator</h3>
+        <p>Pick your wake-up time to see the best bedtimes aligned with natural 90-minute sleep cycles (includes 15 min to fall asleep).</p>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input type="time" id="wakeTimeInput" class="sleep-input" value="07:00" style="max-width:160px;">
+          <button type="button" class="moon-btn primary" onclick="calcBedtimes()">Calculate</button>
+        </div>
+        <div class="cycle-results" id="cycleResults"></div>
+      </div>
+
+      <!-- Tonight's Checklist -->
+      <div class="night-card">
+        <h3><i class="fa-solid fa-list-check" style="color:#8BA88E;"></i> Tonight's Wind-Down Checklist</h3>
+        <label class="checklist-item"><input type="checkbox"> Lower screen brightness or enable Dim Screen</label>
+        <label class="checklist-item"><input type="checkbox"> Avoid caffeine and heavy scrolling for the next hour</label>
+        <label class="checklist-item"><input type="checkbox"> Keep the room cool, quiet, and comfortable</label>
+        <label class="checklist-item"><input type="checkbox"> Try 4 cycles of 4-7-8 breathing or a slow soundscape</label>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Web Audio API multi-channel live sleep mixer
+    let ctx = null;
+    const channels = {};
+    let fadeTimeout = null;
+    let fadeInterval = null;
+
+    function getCtx() {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function createNoiseBuffer(audioCtx, mode) {
+      const size = audioCtx.sampleRate * 3;
+      const buf = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < size; i++) {
+        const w = Math.random() * 2 - 1;
+        if (mode === 'brown') {
+          data[i] = (last + 0.015 * w) / 1.015;
+          last = data[i];
+          data[i] *= 3.2;
+        } else {
+          data[i] = (last + 0.04 * w) / 1.04;
+          last = data[i];
+          data[i] *= 2.2;
+        }
+      }
+      return buf;
+    }
+
+    function initChannel(name) {
+      if (channels[name]) return channels[name];
+      const audioCtx = getCtx();
+      if (!audioCtx) return null;
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0;
+      gain.connect(audioCtx.destination);
+
+      if (name === 'pad') {
+        const o1 = audioCtx.createOscillator();
+        const o2 = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o1.type = 'sine'; o2.type = 'sine';
+        o1.frequency.value = 136.1;
+        o2.frequency.value = 204.15;
+        g.gain.value = 0.14;
+        o1.connect(g); o2.connect(g); g.connect(gain);
+        o1.start(); o2.start();
+      } else {
+        const src = audioCtx.createBufferSource();
+        src.buffer = createNoiseBuffer(audioCtx, name === 'brown' ? 'brown' : 'rain');
+        src.loop = true;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = name === 'rain' ? 900 : (name === 'brown' ? 280 : 420);
+        if (name === 'ocean') {
+          const lfo = audioCtx.createOscillator();
+          const lg = audioCtx.createGain();
+          lfo.frequency.value = 0.1;
+          lg.gain.value = 210;
+          lfo.connect(lg); lg.connect(filter.frequency);
+          lfo.start();
+        }
+        src.connect(filter); filter.connect(gain);
+        src.start();
+      }
+
+      channels[name] = gain;
+      return gain;
+    }
+
+    function setMix(name, val) {
+      const pct = Number(val);
+      document.getElementById('v-' + name).textContent = pct + '%';
+      const g = initChannel(name);
+      if (g && ctx) {
+        g.gain.cancelScheduledValues(ctx.currentTime);
+        g.gain.setValueAtTime((pct / 100) * 0.35, ctx.currentTime);
+      }
+    }
+
+    let rainPlaying = false;
+    function toggleAllNightSounds() {
+      const btn = document.getElementById('playAllBtn');
+      const slider = document.querySelector('.night-slider');
+      if (!rainPlaying) {
+        rainPlaying = true;
+        slider.value = 45;
+        setMix('rain', 45);
+        btn.innerHTML = '<i class="fa-solid fa-pause"></i> Pause Night Rain';
+      } else {
+        rainPlaying = false;
+        slider.value = 0;
+        setMix('rain', 0);
+        btn.innerHTML = '<i class="fa-solid fa-play"></i> Start Night Rain';
+      }
+    }
+
+    function setSleepTimer(mins, btn) {
+      document.querySelectorAll('.sleep-chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      clearTimeout(fadeTimeout);
+      clearInterval(fadeInterval);
+      const status = document.getElementById('sleepTimerStatus');
+      if (!mins) { status.textContent = ''; return; }
+      let left = mins * 60;
+      status.textContent = 'Fading out in ' + mins + ':00';
+      fadeInterval = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(fadeInterval);
+          Object.keys(channels).forEach(k => {
+            if (channels[k] && ctx) channels[k].gain.setTargetAtTime(0, ctx.currentTime, 0.8);
+          });
+          status.textContent = 'Faded out — goodnight.';
+          return;
+        }
+        const m = Math.floor(left / 60);
+        const s = String(left % 60).padStart(2, '0');
+        status.textContent = 'Fading out in ' + m + ':' + s;
+      }, 1000);
+    }
+
+    // Guided Sleep Wind-Down Voice
+    let speaking = false;
+    function toggleWindDownVoice() {
+      const btn = document.getElementById('voiceGuideBtn');
+      if (!('speechSynthesis' in window)) return;
+      if (speaking) {
+        window.speechSynthesis.cancel();
+        speaking = false;
+        btn.innerHTML = '<i class="fa-solid fa-headphones"></i> Guided Sleep Voice';
+        return;
+      }
+      const script =
+        'Close your eyes and let the day fall away. ' +
+        'Unclench your jaw... soften the space between your eyebrows. ' +
+        'Drop your shoulders deep into the pillow. ' +
+        'Breathe in slowly... and let go completely on the exhale. ' +
+        'You do not have to solve anything tonight. Rest safely.';
+      const u = new SpeechSynthesisUtterance(script);
+      u.rate = 0.78;
+      u.pitch = 0.92;
+      u.onend = () => {
+        speaking = false;
+        btn.innerHTML = '<i class="fa-solid fa-headphones"></i> Guided Sleep Voice';
+      };
+      speaking = true;
+      btn.innerHTML = '<i class="fa-solid fa-stop"></i> Stop Voice';
+      window.speechSynthesis.speak(u);
+    }
+
+    function toggleDimMode() {
+      const overlay = document.getElementById('dimOverlay');
+      const btn = document.getElementById('dimBtn');
+      const active = overlay.classList.toggle('active');
+      btn.classList.toggle('active', active);
+    }
+
+    function toggleReadingMode() {
+      const active = document.body.classList.toggle('sleep-reading-mode');
+      document.getElementById('readingBtn').classList.toggle('active', active);
+    }
+
+    // 4-7-8 Breathing Mini Orb
+    let sbTimer = null, sbRunning = false, sbIdx = 0, sbLeft = 4;
+    const sbPhases = [
+      { label: 'Inhale', dur: 4, scale: 1.18 },
+      { label: 'Hold', dur: 7, scale: 1.18 },
+      { label: 'Exhale', dur: 8, scale: 0.88 },
+    ];
+    function toggleSleepBreath() {
+      const btn = document.getElementById('sleepBreathBtn');
+      const orb = document.getElementById('sleepOrb');
+      if (sbRunning) {
+        sbRunning = false;
+        clearInterval(sbTimer);
+        orb.style.transform = 'scale(1)';
+        document.getElementById('sleepOrbLabel').textContent = 'Ready';
+        document.getElementById('sleepOrbNum').textContent = '4-7-8';
+        btn.textContent = 'Start 4-7-8';
+        return;
+      }
+      sbRunning = true; sbIdx = 0; sbLeft = sbPhases[0].dur;
+      btn.textContent = 'Stop';
+      const apply = () => {
+        const p = sbPhases[sbIdx];
+        document.getElementById('sleepOrbLabel').textContent = p.label;
+        document.getElementById('sleepOrbNum').textContent = sbLeft;
+        orb.style.transform = `scale(${p.scale})`;
+      };
+      apply();
+      sbTimer = setInterval(() => {
+        sbLeft -= 1;
+        if (sbLeft <= 0) { sbIdx = (sbIdx + 1) % sbPhases.length; sbLeft = sbPhases[sbIdx].dur; }
+        apply();
+      }, 1000);
+    }
+
+    function releaseWorries() {
+      const input = document.getElementById('worryInput');
+      const text = input.value.trim();
+      const status = document.getElementById('worryStatus');
+      if (!text) { status.textContent = 'Write a thought first to release it.'; return; }
+      try {
+        const list = JSON.parse(localStorage.getItem('solivanaWorryDump') || '[]');
+        list.push({ text, savedAt: new Date().toLocaleString() });
+        localStorage.setItem('solivanaWorryDump', JSON.stringify(list.slice(-20)));
+      } catch (e) {}
+      input.value = '';
+      status.textContent = 'Tucked away safely for tonight. Let your mind rest.';
+    }
+
+    function calcBedtimes() {
+      const val = document.getElementById('wakeTimeInput').value || '07:00';
+      const [h, m] = val.split(':').map(Number);
+      const wake = new Date();
+      wake.setHours(h, m, 0, 0);
+      const out = document.getElementById('cycleResults');
+      out.innerHTML = '';
+      [6, 5, 4].forEach(cycles => {
+        const bed = new Date(wake.getTime() - (cycles * 90 + 15) * 60000);
+        const label = bed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const pill = document.createElement('span');
+        pill.className = 'cycle-pill';
+        pill.textContent = `${label} (${cycles * 1.5}h)`;
+        out.appendChild(pill);
+      });
+    }
+
+    calcBedtimes();
+  </script>
+  <script src="/static/js/saathi-widget.js?v=7"></script>
+  <script src="script.js?v=7"></script>
+</body>
+</html>

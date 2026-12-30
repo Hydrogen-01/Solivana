@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Podcasts — Solivana</title>
+  <link rel="icon" type="image/png" href="/static/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .pod-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .pod-bg-img {
+      position: absolute;
+      inset: -26px;
+      background: url('/static/images/podcast-bg.avif') center/cover no-repeat;
+      filter: blur(10px) saturate(0.88);
+      transform: scale(1.07);
+      opacity: 0.72;
+    }
+    .pod-bg-wash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(65% 55% at 20% 15%, rgba(122, 158, 159, 0.34) 0%, transparent 62%),
+        radial-gradient(55% 45% at 85% 85%, rgba(224, 122, 95, 0.16) 0%, transparent 60%),
+        linear-gradient(155deg, rgba(242, 247, 244, 0.72) 0%, rgba(226, 236, 235, 0.68) 52%, rgba(247, 249, 247, 0.80) 100%);
+    }
+
+    .pod-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .pod-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 28px;
+    }
+    .pod-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(79, 99, 103, 0.14);
+      color: #4F6367;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    body.solivana-inner .pod-header h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #2F3E42 !important;
+      margin-bottom: 8px;
+    }
+    .pod-header p {
+      color: #4A5A60;
+      font-size: 0.96rem;
+      line-height: 1.56;
+    }
+
+    /* Controls Bar */
+    .pod-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .genre-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .genre-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(79, 99, 103, 0.16);
+      background: rgba(255, 255, 255, 0.80);
+      color: #3B4D51;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .genre-pill:hover { border-color: #7A9E9F; }
+    .genre-pill.active {
+      background: #4F6367;
+      color: #FFFFFF;
+      border-color: #4F6367;
+    }
+    .pod-search-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .pod-search {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(79, 99, 103, 0.18);
+      background: rgba(255, 255, 255, 0.88);
+      font-size: 0.84rem;
+      color: #2F3E42;
+      min-width: 220px;
+      outline: none;
+    }
+    .pod-search:focus { border-color: #7A9E9F; }
+
+    /* Featured Episode Card */
+    .featured-card {
+      background: linear-gradient(135deg, rgba(79, 99, 103, 0.90) 0%, rgba(122, 158, 159, 0.88) 100%);
+      color: #F7F9F7;
+      border-radius: 28px;
+      padding: 32px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      box-shadow: 0 22px 50px rgba(79, 99, 103, 0.22);
+    }
+    .featured-left { max-width: 620px; }
+    .featured-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.20);
+      margin-bottom: 12px;
+    }
+    body.solivana-inner .featured-card h2 {
+      font-size: clamp(1.4rem, 2.8vw, 2rem);
+      font-weight: 600;
+      color: #FFFFFF !important;
+      margin-bottom: 8px;
+    }
+    .featured-card p {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: rgba(247, 249, 247, 0.90);
+      margin-bottom: 18px;
+    }
+    .pod-btn {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: none;
+      background: #E07A5F;
+      color: #FFFFFF;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .pod-btn:hover { background: #CF674B; transform: translateY(-1px); }
+    .pod-btn.secondary {
+      background: rgba(255, 255, 255, 0.20);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    /* Episodes Grid */
+    .episodes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .ep-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      border-radius: 24px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 14px 34px rgba(79, 99, 103, 0.10);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .ep-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 44px rgba(79, 99, 103, 0.16);
+    }
+    .ep-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ep-cat {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(122, 158, 159, 0.18);
+      color: #3B4D51;
+    }
+    .ep-fav {
+      background: none;
+      border: none;
+      font-size: 1rem;
+      color: #84969A;
+      cursor: pointer;
+    }
+    .ep-fav.saved { color: #E07A5F; }
+    body.solivana-inner .ep-card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #2F3E42 !important;
+      margin: 4px 0;
+    }
+    .ep-card p {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #5E7074;
+    }
+    .ep-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .ep-play-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: none;
+      background: #4F6367;
+      color: #FFFFFF;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.16s ease;
+    }
+    .ep-play-btn.listen {
+      background: #7A9E9F;
+    }
+    .ep-play-btn:hover { background: #E07A5F; }
+
+    /* Audio-Only Compact Mode inside Modal */
+    .pod-modal-box.audio-only {
+      max-width: 480px;
+    }
+    .audio-stage {
+      display: none;
+      padding: 28px 24px 22px;
+      background: linear-gradient(155deg, #3B4D51 0%, #4F6367 55%, #7A9E9F 100%);
+      color: #F7F9F7;
+      text-align: center;
+    }
+    .pod-modal-box.audio-only .audio-stage {
+      display: block;
+    }
+    .pod-modal-box.audio-only .pod-frame-wrap {
+      /* Keep iframe alive for audio playback, hidden cleanly from sight */
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      opacity: 0;
+      pointer-events: none;
+      left: -9999px;
+    }
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 36px;
+      margin: 14px auto 12px;
+    }
+    .eq-bars span {
+      width: 6px;
+      border-radius: 999px;
+      background: #F7F9F7;
+      animation: eqPulse 1.1s ease-in-out infinite;
+    }
+    .eq-bars span:nth-child(2) { animation-delay: 0.18s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.36s; }
+    .eq-bars span:nth-child(4) { animation-delay: 0.54s; }
+    .eq-bars span:nth-child(5) { animation-delay: 0.25s; }
+    @keyframes eqPulse {
+      0%, 100% { height: 10px; opacity: 0.65; }
+      50% { height: 34px; opacity: 1; }
+    }
+    .ep-yt-link {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(79, 99, 103, 0.18);
+      background: #FFFFFF;
+      color: #4F6367;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    /* In-Page Player Modal */
+    .pod-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(35, 48, 52, 0.56);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .pod-modal.open { display: flex; }
+    .pod-modal-box {
+      width: 100%;
+      max-width: 820px;
+      background: #F7F9F7;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+    }
+    .pod-modal-head {
+      padding: 16px 22px;
+      background: #4F6367;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .pod-modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .pod-frame-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      background: #0f172a;
+    }
+    .pod-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="pod-bg" aria-hidden="true">
+    <div class="pod-bg-img"></div>
+    <div class="pod-bg-wash"></div>
+  </div>
+  <nav class="navbar"></nav>
+
+  <main class="pod-main">
+    <div class="pod-header">
+      <div class="pod-eyebrow"><i class="fa-solid fa-podcast"></i> Solivana Podcast Studio</div>
+      <h1>Conversations that bring clarity.</h1>
+      <p>Listen by genre to curated mental health talks, therapist insights, and student wellness episodes — playable right here or on YouTube.</p>
+    </div>
+
+    <div class="pod-controls">
+      <div class="genre-pills" id="genrePills"></div>
+      <div class="pod-search-wrap">
+        <input type="text" id="podSearch" class="pod-search" placeholder="Search episodes or topics…" oninput="renderEpisodes()">
+        {% if is_admin %}
+        <a href="/admin#content" class="genre-pill" style="text-decoration:none;"><i class="fa-solid fa-pen-to-square"></i> Manage</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div id="featuredSlot"></div>
+    <div class="episodes-grid" id="episodesGrid">
+      <div style="color:#4F6367;font-size:0.9rem;">Loading podcasts…</div>
+    </div>
+  </main>
+
+  <!-- Player Modal (supports Audio-Only Listen & Full Video Watch modes) -->
+  <div class="pod-modal" id="podModal" onclick="if(event.target===this) closePlayer()">
+    <div class="pod-modal-box" id="podModalBox">
+      <div class="pod-modal-head">
+        <div>
+          <strong id="playerTitle" style="font-size:1rem;">Episode</strong>
+          <div id="playerCat" style="font-size:0.74rem;opacity:0.85;"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="pod-btn secondary" id="switchModeBtn" style="padding:6px 12px;font-size:0.75rem;" onclick="togglePlayerMode()">
+            <i class="fa-solid fa-headphones"></i> Audio Only
+          </button>
+          <button type="button" class="pod-modal-close" onclick="closePlayer()" title="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="audio-stage">
+        <div style="font-size:0.76rem;text-transform:uppercase;letter-spacing:0.8px;opacity:0.82;">Audio-Only Mode</div>
+        <div class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <div id="audioStageTitle" style="font-size:1.1rem;font-weight:600;margin-bottom:6px;">Playing Episode</div>
+        <div style="font-size:0.8rem;opacity:0.84;">Sit back and listen without screen distraction.</div>
+      </div>
+      <div class="pod-frame-wrap">
+        <iframe id="playerFrame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allEpisodes = [];
+    let activeGenre = 'All';
+    let favIds = [];
+    try { favIds = JSON.parse(localStorage.getItem('solivanaPodFavs') || '[]'); } catch (e) {}
+
+    function toWatchUrl(embedUrl) {
+      const m = (embedUrl || '').match(/\/embed\/([A-Za-z0-9_-]{6,15})/);
+      return m ? 'https://www.youtube.com/watch?v=' + m[1] : (embedUrl || '#');
+    }
+
+    function renderGenres() {
+      const genres = ['All', 'Saved', ...new Set(allEpisodes.map(e => e.category || 'General'))];
+      const bar = document.getElementById('genrePills');
+      bar.innerHTML = genres.map(g =>
+        `<button type="button" class="genre-pill ${g === activeGenre ? 'active' : ''}" onclick="setGenre('${g.replace(/'/g, "\\'")}')">${g}</button>`
+      ).join('');
+    }
+
+    function setGenre(g) {
+      activeGenre = g;
+      renderGenres();
+      renderEpisodes();
+    }
+
+    function toggleFav(id) {
+      if (favIds.includes(id)) favIds = favIds.filter(x => x !== id);
+      else favIds.push(id);
+      try { localStorage.setItem('solivanaPodFavs', JSON.stringify(favIds)); } catch (e) {}
+      renderEpisodes();
+    }
+
+    let currentMode = 'video';
+
+    function applyPlayerMode(mode) {
+      currentMode = mode;
+      const box = document.getElementById('podModalBox');
+      const sw = document.getElementById('switchModeBtn');
+      const isAudio = mode === 'audio';
+      box.classList.toggle('audio-only', isAudio);
+      sw.innerHTML = isAudio
+        ? '<i class="fa-solid fa-video"></i> Watch Video'
+        : '<i class="fa-solid fa-headphones"></i> Audio Only';
+    }
+
+    function togglePlayerMode() {
+      applyPlayerMode(currentMode === 'audio' ? 'video' : 'audio');
+    }
+
+    function openPlayer(id, mode = 'video') {
+      const ep = allEpisodes.find(e => e.id === id);
+      if (!ep) return;
+      document.getElementById('playerTitle').textContent = ep.title || 'Episode';
+      document.getElementById('audioStageTitle').textContent = ep.title || 'Episode';
+      document.getElementById('playerCat').textContent = ep.category || '';
+      const baseUrl = ep.url || '';
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      document.getElementById('playerFrame').src = baseUrl ? baseUrl + sep + 'autoplay=1' : '';
+      applyPlayerMode(mode);
+      document.getElementById('podModal').classList.add('open');
+    }
+
+    function closePlayer() {
+      document.getElementById('podModal').classList.remove('open');
+      document.getElementById('playerFrame').src = '';
+    }
+
+    function renderEpisodes() {
+      const q = (document.getElementById('podSearch').value || '').toLowerCase().trim();
+      const filtered = allEpisodes.filter(e => {
+        const matchGenre = activeGenre === 'All'
+          ? true
+          : (activeGenre === 'Saved' ? favIds.includes(e.id) : (e.category || 'General') === activeGenre);
+        const matchQ = !q ||
+          (e.title || '').toLowerCase().includes(q) ||
+          (e.description || '').toLowerCase().includes(q) ||
+          (e.category || '').toLowerCase().includes(q);
+        return matchGenre && matchQ;
+      });
+
+      const featSlot = document.getElementById('featuredSlot');
+      if (activeGenre === 'All' && !q && allEpisodes.length) {
+        const f = allEpisodes[0];
+        featSlot.innerHTML = `
+          <div class="featured-card">
+            <div class="featured-left">
+              <div class="featured-badge"><i class="fa-solid fa-star"></i> Featured · ${f.category || 'Wellness'}</div>
+              <h2>${f.title}</h2>
+              <p>${f.description || ''}</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="pod-btn" onclick="openPlayer('${f.id}', 'audio')"><i class="fa-solid fa-headphones"></i> Listen Now</button>
+                <button type="button" class="pod-btn secondary" onclick="openPlayer('${f.id}', 'video')"><i class="fa-solid fa-video"></i> Watch</button>
+                <a href="${toWatchUrl(f.url)}" target="_blank" rel="noopener" class="pod-btn secondary"><i class="fa-brands fa-youtube"></i> YouTube</a>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        featSlot.innerHTML = '';
+      }
+
+      const grid = document.getElementById('episodesGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="color:#4F6367;font-size:0.9rem;">No matching episodes found.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(ep => {
+        const saved = favIds.includes(ep.id);
+        return `
+          <div class="ep-card">
+            <div>
+              <div class="ep-top">
+                <span class="ep-cat">${ep.category || 'General'}</span>
+                <button type="button" class="ep-fav ${saved ? 'saved' : ''}" title="Save episode" onclick="toggleFav('${ep.id}')">
+                  <i class="${saved ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                </button>
+              </div>
+              <h3>${ep.title}</h3>
+              <p>${ep.description || ''}</p>
+            </div>
+            <div class="ep-actions">
+              <button type="button" class="ep-play-btn listen" onclick="openPlayer('${ep.id}', 'audio')">
+                <i class="fa-solid fa-headphones"></i> Listen
+              </button>
+              <button type="button" class="ep-play-btn" onclick="openPlayer('${ep.id}', 'video')">
+                <i class="fa-solid fa-video"></i> Watch
+              </button>
+              <a href="${toWatchUrl(ep.url)}" target="_blank" rel="noopener" class="ep-yt-link" title="Open on YouTube">
+                <i class="fa-brands fa-youtube"></i>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadPodcasts() {
+      try {
+        const res = await fetch('/api/content/podcasts');
+        const data = await res.json();
+        allEpisodes = data.items || [];
+        renderGenres();
+        renderEpisodes();
+      } catch (e) {
+        document.getElementById('episodesGrid').innerHTML = '<div style="color:#4F6367;">Could not load podcasts right now.</div>';
+      }
+    }
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePlayer(); });
+    loadPodcasts();
+  </script>
+  <script src="/static/js/saathi-widget.js?v=7"></script>
+  <script src="script.js?v=7"></script>
+</body>
+</html>
