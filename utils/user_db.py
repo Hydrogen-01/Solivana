@@ -8,19 +8,8 @@ ADMIN_DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__f
 def init_user_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     if not os.path.exists(DB_PATH):
-        # Default demo student account
-        default_users = {
-            "student@solivana.edu": {
-                "name": "Aarav Sharma",
-                "email": "student@solivana.edu",
-                "password_hash": generate_password_hash("password123", method="pbkdf2:sha256"),
-                "student_id": "SOL-2026-4412",
-                "department": "Computer Science & Engineering",
-                "year": "3rd Year"
-            }
-        }
         with open(DB_PATH, 'w', encoding='utf-8') as f:
-            json.dump(default_users, f, indent=2)
+            json.dump({}, f, indent=2)
 
 def load_users():
     init_user_db()
@@ -111,18 +100,8 @@ def delete_student(email):
 def init_admin_db():
     os.makedirs(os.path.dirname(ADMIN_DB_PATH), exist_ok=True)
     if not os.path.exists(ADMIN_DB_PATH):
-        default_admins = {
-            "admin@solivana.edu": {
-                "name": "Dr. Meera Nair",
-                "email": "admin@solivana.edu",
-                "password_hash": generate_password_hash("adminpassword123", method="pbkdf2:sha256"),
-                "admin_id": "ADM-2026-0001",
-                "role_title": "Campus Wellness Administrator",
-                "department": "Student Counseling & Wellness"
-            }
-        }
         with open(ADMIN_DB_PATH, 'w', encoding='utf-8') as f:
-            json.dump(default_admins, f, indent=2)
+            json.dump({}, f, indent=2)
 
 
 def load_admins():

@@ -353,11 +353,6 @@
         </div>
 
         <button type="submit" class="submit-btn" id="loginSubmitBtn">Sign In to Solivana <i class="fa-solid fa-arrow-right"></i></button>
-
-        <div class="demo-chip">
-          <span><strong>Demo Member:</strong> student@solivana.edu</span>
-          <button type="button" class="demo-fill" onclick="fillDemoMember()">Auto-Fill</button>
-        </div>
       </form>
 
       <!-- ===== MEMBER CREATE ACCOUNT ===== -->
@@ -465,10 +460,6 @@
         </div>
 
         <button type="submit" class="submit-btn" id="adminLoginSubmitBtn">Sign In to Console <i class="fa-solid fa-arrow-right"></i></button>
-        <div class="demo-chip" style="background:#FFF1EC;border-color:rgba(224,122,95,0.3);">
-          <span><strong>Demo Admin:</strong> admin@solivana.edu</span>
-          <button type="button" class="demo-fill" style="background:var(--cta);" onclick="fillDemoAdmin()">Auto-Fill</button>
-        </div>
       </form>
 
       <!-- ===== ADMIN REGISTER ===== -->
@@ -593,20 +584,6 @@
 
     function switchPortal(p) { currentPortal = p; if (p === 'admin') generateAdminId(); updateView(); }
     function switchTab(t) { currentTab = t; updateView(); }
-
-    function fillDemoMember() {
-      document.getElementById('loginIdentifier').value = 'student@solivana.edu';
-      document.getElementById('loginPassword').value = 'password123';
-      document.getElementById('loginCaptchaInput').focus();
-      showAlert('Demo member filled! Type the CAPTCHA code above to sign in.', false);
-    }
-
-    function fillDemoAdmin() {
-      document.getElementById('adminLoginIdentifier').value = 'admin@solivana.edu';
-      document.getElementById('adminLoginPassword').value = 'adminpassword123';
-      document.getElementById('adminLoginCaptchaInput').focus();
-      showAlert('Demo admin filled! Type the CAPTCHA code above to sign in.', false);
-    }
 
     async function handleMemberLogin(e) {
       e.preventDefault();

@@ -31,9 +31,9 @@ python3 app.py
 
 Open **http://127.0.0.1:5000**
 
-### Demo Accounts (created automatically on first run)
-- **Student:** `student@solivana.edu` / `password123`
-- **Admin:** `admin@solivana.edu` / `adminpassword123`
+### Real Accounts & Authentication
+- All demo accounts have been removed — register real **Personal** or **Admin** accounts via **Continue with Google** (OAuth 2.0) or the email **Create Account / Register Admin** forms.
+- Set `ADMIN_INVITE_CODE` in production environment variables if you want to restrict Admin Console sign-ups.
 
 ### Configure Free Gemini API Key
 1. Open `/admin` → **SOL AI & API Keys**
