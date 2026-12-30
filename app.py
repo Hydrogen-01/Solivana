@@ -185,6 +185,71 @@ def api_me():
     })
 
 
+def _remember_account(profile, is_admin=False):
+    if not profile or not profile.get('email'):
+        return
+    email = profile['email'].lower().strip()
+    accounts = list(session.get('accounts', []))
+    accounts = [a for a in accounts if not (a.get('email', '').lower() == email and bool(a.get('is_admin')) == bool(is_admin))]
+    accounts.insert(0, {
+        'email': email,
+        'name': profile.get('name', email.split('@')[0]),
+        'is_admin': bool(is_admin),
+        'profile': dict(profile),
+    })
+    session['accounts'] = accounts[:8]
+    session.modified = True
+
+
+def _activate_account(profile, is_admin=False):
+    if is_admin:
+        session['admin'] = dict(profile)
+        session.pop('user', None)
+    else:
+        session['user'] = dict(profile)
+        session.pop('admin', None)
+    _remember_account(profile, is_admin=is_admin)
+
+
+@app.route('/api/accounts', methods=['GET'])
+def api_list_accounts():
+    active_admin = session.get('admin')
+    active_user = session.get('user')
+    active = active_admin or active_user
+    accounts = list(session.get('accounts', []))
+    if active and not any(a.get('email', '').lower() == (active.get('email') or '').lower() and bool(a.get('is_admin')) == bool(active_admin) for a in accounts):
+        _remember_account(active, is_admin=bool(active_admin))
+        accounts = list(session.get('accounts', []))
+    return jsonify({
+        'active_email': (active or {}).get('email', ''),
+        'active_is_admin': bool(active_admin),
+        'accounts': [
+            {
+                'email': a.get('email', ''),
+                'name': a.get('name', ''),
+                'is_admin': bool(a.get('is_admin')),
+            }
+            for a in accounts
+        ],
+    })
+
+
+@app.route('/api/accounts/switch', methods=['POST'])
+def api_switch_account():
+    data = request.get_json(silent=True) or {}
+    target_email = (data.get('email') or '').lower().strip()
+    target_admin = bool(data.get('is_admin'))
+    accounts = list(session.get('accounts', []))
+    match = next(
+        (a for a in accounts if a.get('email', '').lower() == target_email and bool(a.get('is_admin')) == target_admin),
+        None,
+    )
+    if not match:
+        return jsonify({'success': False, 'message': 'Account not found in this session.'}), 404
+    _activate_account(match.get('profile', {}), is_admin=target_admin)
+    return jsonify({'success': True, 'redirect': '/admin' if target_admin else '/'})
+
+
 @app.route('/switch-account')
 def switch_account():
     sid = session.get('chat_sid')
@@ -294,6 +359,8 @@ def auth_google_callback():
                 'department': existing_admin.get('department', 'Student Counseling & Wellness'),
                 'is_admin': True,
             }
+            _remember_account(session['admin'], is_admin=True)
+            session.pop('user', None)
             return redirect('/admin')
 
         existing = get_user_by_email(email)
@@ -309,6 +376,8 @@ def auth_google_callback():
             'department': existing.get('department', 'Google Account'),
             'year': existing.get('year', 'Member'),
         }
+        _remember_account(session['user'], is_admin=False)
+        session.pop('admin', None)
         return redirect('/')
     except Exception:
         return redirect('/login.html?oauth=failed')
@@ -331,6 +400,8 @@ def api_login():
         return jsonify({'success': False, 'message': msg})
 
     session['user'] = user
+    _remember_account(user, is_admin=False)
+    session.pop('admin', None)
     session.pop('captcha', None)
     return jsonify({'success': True, 'user': user, 'redirect': '/'})
 
@@ -390,6 +461,8 @@ def api_admin_login():
         return jsonify({'success': False, 'message': msg})
 
     session['admin'] = admin
+    _remember_account(admin, is_admin=True)
+    session.pop('user', None)
     session.pop('captcha', None)
     return jsonify({'success': True, 'admin': admin, 'redirect': '/admin'})
 
@@ -625,6 +698,7 @@ def logout():
     was_admin = bool(session.get('admin')) and not bool(session.get('user'))
     session.pop('user', None)
     session.pop('admin', None)
+    session.pop('accounts', None)
     session.pop('assessment', None)
     session.pop('chat_sid', None)
     return redirect('/login.html?portal=admin' if was_admin else '/login.html')
@@ -764,6 +838,8 @@ def asmr():
 @app.route('/login')
 @app.route('/login.html')
 def login():
+    if request.args.get('add') == '1':
+        return render_template('login.html', admin_invite_required=bool(os.getenv('ADMIN_INVITE_CODE', '').strip()))
     portal = request.args.get('portal', '').lower()
     if portal == 'admin' and session.get('admin'):
         return redirect('/admin')

@@ -6,6 +6,13 @@ function goToPage(page) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Load Gmail-style instant account switcher popover
+  if (!window.__solivanaSwitcherLoaded && !window.location.pathname.toLowerCase().includes("login")) {
+    const swScript = document.createElement("script");
+    swScript.src = "/static/js/account-switcher.js?v=1";
+    document.body.appendChild(swScript);
+  }
+
   // Load unified floating pill navigation shell on all inner pages
   if (!window.__solivanaShellLoaded) {
     const shellScript = document.createElement("script");
