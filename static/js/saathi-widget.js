@@ -421,6 +421,7 @@
       fab.style.display = 'none';
       document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
+      if (history.replaceState) history.replaceState(null, '', '#sol-chat');
     }
 
     function closeGeminiFullscreen(reopenPopup = false) {
@@ -431,7 +432,10 @@
       document.body.style.overflow = '';
       if (reopenPopup) {
         popup.classList.add('open');
+        if (history.replaceState) history.replaceState(null, '', '#sol-popup');
         setTimeout(() => input.focus(), 160);
+      } else if (history.replaceState && (location.hash === '#sol-chat' || location.hash === '#sol-popup')) {
+        history.replaceState(null, '', location.pathname + location.search);
       }
     }
 
@@ -443,11 +447,14 @@
       }
       popup.classList.toggle('open', shouldOpen);
       if (shouldOpen) {
+        if (history.replaceState) history.replaceState(null, '', '#sol-popup');
         setTimeout(() => input.focus(), 180);
         fetch('/api/chat-status')
           .then(r => r.ok ? r.json() : null)
           .then(st => { if (st && st.label) statusEl.textContent = st.label; })
           .catch(() => {});
+      } else if (history.replaceState && location.hash === '#sol-popup') {
+        history.replaceState(null, '', location.pathname + location.search);
       }
     }
 
@@ -587,6 +594,13 @@
     });
 
     window.openSaathiPopup = () => toggleOpen(true);
+
+    // Restore exact open state (fullscreen SOL or pop-up) after page refresh
+    if (location.hash === '#sol-chat') {
+      openGeminiFullscreen();
+    } else if (location.hash === '#sol-popup') {
+      toggleOpen(true);
+    }
   }
 
   if (document.readyState === 'loading') {

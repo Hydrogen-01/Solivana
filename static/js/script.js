@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Load floating Saathi AI pop-up widget across portal pages
   if (!window.__saathiWidgetLoaded && !window.location.pathname.toLowerCase().includes("chatbot") && !window.location.pathname.toLowerCase().includes("login")) {
     const widgetScript = document.createElement("script");
-    widgetScript.src = "/static/js/saathi-widget.js?v=11";
+    widgetScript.src = "/static/js/saathi-widget.js?v=12";
     document.body.appendChild(widgetScript);
   }
 

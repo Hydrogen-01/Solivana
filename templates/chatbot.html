@@ -985,6 +985,7 @@
       const data = await res.json();
       const conv = data.conversation;
       activeConvId = conv.id;
+      try { sessionStorage.setItem('sol_active_conv', activeConvId); } catch (e) {}
       messagesWrap.innerHTML = '';
       if (conv.messages && conv.messages.length) {
         moveComposerTo('docked');
@@ -998,6 +999,7 @@
 
     async function startNewChat() {
       activeConvId = null;
+      try { sessionStorage.removeItem('sol_active_conv'); } catch (e) {}
       chatInput.disabled = false;
       sendBtn.disabled = false;
       chatInput.placeholder = 'Ask SOL anything on your mind…';
@@ -1199,6 +1201,7 @@
         typingRow.remove();
         if (data.conversation_id) {
           activeConvId = data.conversation_id;
+          try { sessionStorage.setItem('sol_active_conv', activeConvId); } catch (e) {}
           deleteCurrentBtn.style.display = 'inline-flex';
         }
         appendBubble('bot', data.response || "I'm here with you.", Boolean(data.is_crisis));
@@ -1283,7 +1286,14 @@
     });
 
     loadEngineStatus();
-    loadConversations();
+    loadConversations().then(() => {
+      try {
+        const lastConv = sessionStorage.getItem('sol_active_conv');
+        if (lastConv && conversations.some(c => c.id === lastConv)) {
+          openConversation(lastConv);
+        }
+      } catch (e) {}
+    });
     chatInput.focus();
   </script>
 </body>
