@@ -1,5 +1,6 @@
 # Solivana — Student Mental Health Sanctuary
 
+**Live Website:** https://solivana-w4a5.onrender.com  
 *Built by **Team Kintsugi** — Sudip Saha & Supratim Banerjee*
 
 A calm, privacy-first mental health and psychological first-aid web application for college students, powered by Flask, SQLite, and **SOL** (our compassionate AI companion with psychiatrist-style tone and automatic crisis escalation).
