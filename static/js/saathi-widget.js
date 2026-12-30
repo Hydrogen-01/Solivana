@@ -400,6 +400,7 @@
     const sendBtn = popup.querySelector('#saathiSendBtn');
     const statusEl = popup.querySelector('#saathiWidgetStatus');
     const expandBtn = popup.querySelector('#saathiExpandBtn');
+    let popupConvId = '';
 
     function addMessage(text, role, isCrisis) {
       const div = document.createElement('div');
@@ -462,9 +463,10 @@
         const res = await fetch('/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: trimmed }),
+          body: JSON.stringify({ message: trimmed, conversation_id: popupConvId }),
         });
         const data = await res.json();
+        if (data.conversation_id) popupConvId = data.conversation_id;
         typing.remove();
         addMessage(
           (data.response || "I'm here with you. Could you tell me a little more?").replace(/\*\*/g, ''),
@@ -488,6 +490,29 @@
               '<a class="saathi-support-link" href="' + (sp.url || '/doctors.html') + '">Book</a>';
             box.appendChild(c);
           });
+          if (data.needs_warning_ack && data.conversation_id) {
+            const ack = document.createElement('div');
+            ack.style.cssText = 'background:#FFF9F3;border:1px solid rgba(224,122,95,0.45);border-radius:12px;padding:9px 11px;font-size:0.75rem;color:#4F2B21;line-height:1.45;display:flex;flex-direction:column;gap:7px;';
+            ack.innerHTML =
+              '<div><strong>Terms &amp; Care Notice:</strong> It is better to consult a doctor or specialist above.</div>' +
+              '<label style="display:flex;gap:6px;align-items:flex-start;cursor:pointer;"><input type="checkbox" class="pop-ack-cb" style="margin-top:2px;"><span>I agree to the terms and conditions — I choose to stick with SOL and continue anyway.</span></label>' +
+              '<button type="button" class="pop-ack-btn" disabled style="align-self:flex-start;padding:5px 11px;border-radius:999px;border:none;background:#4F6367;color:#fff;font-size:0.72rem;font-weight:600;cursor:pointer;opacity:0.45;">Continue anyway</button>';
+            const cb = ack.querySelector('.pop-ack-cb');
+            const btn = ack.querySelector('.pop-ack-btn');
+            cb.addEventListener('change', () => {
+              btn.disabled = !cb.checked;
+              btn.style.opacity = cb.checked ? '1' : '0.45';
+            });
+            btn.addEventListener('click', async () => {
+              btn.disabled = true;
+              try {
+                await fetch('/api/conversations/' + encodeURIComponent(data.conversation_id) + '/acknowledge-warning', { method: 'POST' });
+              } catch (e) {}
+              ack.innerHTML = '<div style="color:#2F5D46;font-size:0.73rem;">Acknowledged. You can continue chatting with SOL.</div>';
+              input.focus();
+            });
+            box.appendChild(ack);
+          }
           msgsEl.appendChild(box);
           msgsEl.scrollTop = msgsEl.scrollHeight;
         } else if (Array.isArray(data.suggestions) && data.suggestions.length) {

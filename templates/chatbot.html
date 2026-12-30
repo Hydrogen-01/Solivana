@@ -1130,9 +1130,9 @@
         const ackBox = document.createElement('div');
         ackBox.className = 'heavy-ack-box';
         ackBox.innerHTML =
-          '<div><strong>Important care notice:</strong> This topic sounds heavy. If you are in serious distress, please prefer speaking with a qualified consultant/psychiatrist or calling a 24/7 helpline above.</div>' +
-          '<label class="heavy-ack-label"><input type="checkbox" class="heavy-ack-cb"><span>I understand SOL is an AI companion (not a doctor or emergency service), and I agree to the terms to continue chatting anyway.</span></label>' +
-          '<button type="button" class="heavy-ack-btn" disabled>I understand, continue chatting</button>';
+          '<div><strong>Important notice:</strong> For heavy or serious concerns, it is always better to take help from a qualified consultant or available doctor above.</div>' +
+          '<label class="heavy-ack-label"><input type="checkbox" class="heavy-ack-cb"><span>I agree to the terms and conditions — I understand it would be better to consult a doctor or specialist, yet I am choosing to stick with SOL and continue anyway.</span></label>' +
+          '<button type="button" class="heavy-ack-btn" disabled>Continue anyway</button>';
         const cb = ackBox.querySelector('.heavy-ack-cb');
         const btn = ackBox.querySelector('.heavy-ack-btn');
         cb.addEventListener('change', () => { btn.disabled = !cb.checked; });
