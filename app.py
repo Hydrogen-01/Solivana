@@ -16,6 +16,7 @@ from utils.user_db import (
     delete_student,
     verify_admin,
     register_admin,
+    get_admin_by_email,
     list_admins_safe,
     delete_admin,
 )
@@ -198,6 +199,7 @@ def auth_google():
 
     state = uuid.uuid4().hex
     session['google_oauth_state'] = state
+    session['google_oauth_portal'] = 'admin' if request.args.get('portal', '').lower() == 'admin' else 'member'
     redirect_uri = os.getenv('GOOGLE_REDIRECT_URI', '').strip() or (request.url_root.rstrip('/') + '/auth/google/callback')
     params = urllib.parse.urlencode({
         'client_id': client_id,
@@ -219,6 +221,7 @@ def auth_google_callback():
     code = request.args.get('code', '').strip()
     state = request.args.get('state', '').strip()
     expected_state = session.pop('google_oauth_state', '')
+    portal = session.pop('google_oauth_portal', 'member')
     if not code or not state or state != expected_state:
         return redirect('/login.html?oauth=failed')
 
@@ -255,6 +258,22 @@ def auth_google_callback():
         name = (profile.get('name') or email.split('@')[0] or 'Solivana Member').strip()
         if not email:
             return redirect('/login.html?oauth=failed')
+
+        if portal == 'admin':
+            existing_admin = get_admin_by_email(email)
+            if not existing_admin:
+                admin_id = f"ADM-{datetime.now().year}-{uuid.uuid4().hex[:4].upper()}"
+                register_admin(name, email, uuid.uuid4().hex, admin_id, 'Administrator', 'Student Counseling & Wellness')
+                existing_admin = get_admin_by_email(email) or {}
+            session['admin'] = {
+                'name': existing_admin.get('name', name),
+                'email': email,
+                'admin_id': existing_admin.get('admin_id', ''),
+                'role_title': existing_admin.get('role_title', 'Administrator'),
+                'department': existing_admin.get('department', 'Student Counseling & Wellness'),
+                'is_admin': True,
+            }
+            return redirect('/admin')
 
         existing = get_user_by_email(email)
         if not existing:

@@ -140,6 +140,11 @@ def save_admins(admins):
         json.dump(admins, f, indent=2)
 
 
+def get_admin_by_email(email):
+    admins = load_admins()
+    return admins.get((email or "").lower().strip())
+
+
 def register_admin(name, email, password, admin_id, role_title, department):
     email = email.lower().strip()
     admin_id_clean = admin_id.strip()
