@@ -211,7 +211,7 @@
     const isChatbotPage = path.includes('chatbot');
     const rightHtml = isChatbotPage
       ? `<a href="javascript:if(history.length>1){history.back()}else{location.href='/'}" class="sv-btn-white sv-btn-back"><i class="fa-solid fa-xmark"></i> Close</a>`
-      : `<a href="/logout" class="sv-btn-white">Sign out</a>`;
+      : `<a href="/switch-account" class="sv-btn-white" title="Switch account or sign out"><i class="fa-solid fa-right-left" style="font-size:0.72rem;"></i> Switch Account</a>`;
 
     nav.innerHTML = `
       <a href="/" class="sv-brand">

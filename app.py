@@ -176,7 +176,28 @@ def chat_status():
 # Lightweight session role endpoint for unified navbar
 @app.route('/api/me')
 def api_me():
-    return jsonify({'is_admin': bool(session.get('admin'))})
+    profile = session.get('admin') or session.get('user') or {}
+    return jsonify({
+        'is_admin': bool(session.get('admin')),
+        'name': profile.get('name', ''),
+        'email': profile.get('email', ''),
+        'role': 'Admin' if session.get('admin') else 'Member',
+    })
+
+
+@app.route('/switch-account')
+def switch_account():
+    sid = session.get('chat_sid')
+    if sid:
+        _clear_history(sid)
+    session.pop('user', None)
+    session.pop('admin', None)
+    session.pop('assessment', None)
+    session.pop('chat_sid', None)
+    portal = request.args.get('portal', '').lower()
+    if portal == 'admin':
+        return redirect('/login.html?portal=admin')
+    return redirect('/login.html')
 
 
 # Captcha verification image endpoint

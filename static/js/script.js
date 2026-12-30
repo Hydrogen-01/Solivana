@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Load unified floating pill navigation shell on all inner pages
   if (!window.__solivanaShellLoaded) {
     const shellScript = document.createElement("script");
-    shellScript.src = "/static/js/solivana-shell.js?v=9";
+    shellScript.src = "/static/js/solivana-shell.js?v=10";
     document.body.appendChild(shellScript);
   }
 
