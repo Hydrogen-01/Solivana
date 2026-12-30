@@ -140,6 +140,7 @@ def inject_user():
 def require_student_login():
     public_paths = {
         '/health',
+        '/privacy', '/privacy.html',
         '/login', '/login.html',
         '/api/captcha-image',
         '/api/login', '/api/register',
@@ -166,6 +167,13 @@ def require_student_login():
         if request.path.startswith('/api/') or request.path in ('/chat', '/chat/reset') or request.path.startswith('/screener/'):
             return jsonify({'error': 'Authentication required', 'redirect': '/login.html'}), 401
         return redirect('/login.html')
+
+
+# Public Privacy Policy page (required for Google OAuth production publishing)
+@app.route('/privacy')
+@app.route('/privacy.html')
+def privacy():
+    return render_template('privacy.html')
 
 
 # Health check endpoint for cloud hosting platforms
