@@ -1149,6 +1149,24 @@
       stageBody.scrollTop = stageBody.scrollHeight;
     }
 
+    function appendSuggestions(suggestions) {
+      if (!Array.isArray(suggestions) || !suggestions.length) return;
+      const row = document.createElement('div');
+      row.className = 'quick-actions-row';
+      row.style.marginLeft = '42px';
+      row.style.marginTop = '-6px';
+      suggestions.forEach(s => {
+        const a = document.createElement('a');
+        a.className = 'quick-act-btn';
+        a.href = s.url || '/';
+        a.target = '_top';
+        a.innerHTML = '<i class="fa-solid ' + (s.icon || 'fa-arrow-right') + '" style="color:#7A9E9F;"></i> ' + (s.label || 'Open');
+        row.appendChild(a);
+      });
+      messagesWrap.appendChild(row);
+      stageBody.scrollTop = stageBody.scrollHeight;
+    }
+
     async function sendPrompt(text) {
       const message = (text || '').trim();
       if (!message) return;
@@ -1177,6 +1195,8 @@
         appendBubble('bot', data.response || "I'm here with you.", Boolean(data.is_crisis));
         if (data.is_crisis || data.is_serious) {
           appendSupportCards(data.helplines, data.specialists, Boolean(data.needs_warning_ack), data.conversation_id || activeConvId || '');
+        } else if (Array.isArray(data.suggestions) && data.suggestions.length) {
+          appendSuggestions(data.suggestions);
         }
         await loadConversations(document.getElementById('chatSearchInput').value.trim());
       } catch (err) {

@@ -6,7 +6,14 @@ import uuid
 
 from flask import Flask, render_template, request, jsonify, session, send_from_directory, redirect, Response
 
-from utils.chatbot_helpers import get_chat_reply, get_chat_status, is_crisis_message, is_serious_message, load_env_file
+from utils.chatbot_helpers import (
+    get_chat_reply,
+    get_chat_status,
+    is_crisis_message,
+    is_serious_message,
+    suggest_actions_for_message,
+    load_env_file,
+)
 from utils.assessment_tools import start_assessment, process_answer
 from utils.user_db import (
     verify_student,
@@ -1065,6 +1072,7 @@ def chat():
         'is_crisis': meta.get('is_crisis', False),
         'is_serious': serious,
         'needs_warning_ack': needs_ack,
+        'suggestions': suggest_actions_for_message(user_message),
         'meta': meta,
         'conversation_id': conv_id,
         'conversation_title': conv_title,

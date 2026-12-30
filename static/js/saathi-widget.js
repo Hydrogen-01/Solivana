@@ -490,6 +490,18 @@
           });
           msgsEl.appendChild(box);
           msgsEl.scrollTop = msgsEl.scrollHeight;
+        } else if (Array.isArray(data.suggestions) && data.suggestions.length) {
+          const box = document.createElement('div');
+          box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%;';
+          data.suggestions.forEach(s => {
+            const a = document.createElement('a');
+            a.href = s.url || '/';
+            a.style.cssText = 'padding:5px 10px;border-radius:999px;background:#FFFFFF;border:1px solid rgba(79,99,103,0.22);color:#3B4D51;font-size:0.74rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;';
+            a.innerHTML = '<i class="fa-solid ' + (s.icon || 'fa-arrow-right') + '" style="color:#7A9E9F;"></i>' + (s.label || 'Open');
+            box.appendChild(a);
+          });
+          msgsEl.appendChild(box);
+          msgsEl.scrollTop = msgsEl.scrollHeight;
         }
       } catch (err) {
         typing.remove();

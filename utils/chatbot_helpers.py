@@ -436,6 +436,44 @@ def is_serious_message(message):
     return bool(message and (EMERGENCY_PATTERN.search(message) or SERIOUS_FACTOR_PATTERN.search(message)))
 
 
+# Smart feature suggestion mapping: keyword pattern -> Solivana quick action pill
+FEATURE_SUGGESTIONS = [
+    (r'\b(sleep|insomnia|can\'?t\s+sleep|tired|exhausted|awake|nightmare|bed|rest|nap)\b',
+     {"label": "Sleep Sanctuary", "url": "/sleep.html", "icon": "fa-moon"}),
+    (r'\b(meditat|breath|breathing|box\s+breath|stress|stressed|anxious|anxiety|overwhelmed|calm\s+down|focus|ground)\b',
+     {"label": "Meditation Studio", "url": "/meditation.html", "icon": "fa-spa"}),
+    (r'\b(asmr|sound|sounds|rain|ocean|fireplace|noise|ambient|audio|music|listen\s+to\s+rain)\b',
+     {"label": "ASMR & Audio", "url": "/asmr.html", "icon": "fa-headphones"}),
+    (r'\b(journal|diary|write|writing|vent|express|thoughts|note|notes|reflect)\b',
+     {"label": "Private Journal", "url": "/journal.html", "icon": "fa-pen-nib"}),
+    (r'\b(podcast|podcasts|episode|talk\s+show|listen)\b',
+     {"label": "Podcasts", "url": "/podcast.html", "icon": "fa-podcast"}),
+    (r'\b(book|books|ebook|read|reading|library|chapter|self[\s-]*help)\b',
+     {"label": "Reading Library", "url": "/ebook.html", "icon": "fa-book-open"}),
+    (r'\b(story|stories|article|articles|blog|motivat|inspir|quote)\b',
+     {"label": "Stories & Articles", "url": "/blog.html", "icon": "fa-newspaper"}),
+    (r'\b(doctor|therapist|psychiatrist|psychologist|counselor|counsellor|appointment|consult|session)\b',
+     {"label": "Meet Doctors", "url": "/doctors.html", "icon": "fa-user-doctor"}),
+    (r'\b(helpline|emergency|resource|resources|support\s+number|call\s+help|14416|112)\b',
+     {"label": "Helplines & Resources", "url": "/resources.html", "icon": "fa-life-ring"}),
+]
+
+
+def suggest_actions_for_message(message, max_items=3):
+    text = (message or "").strip()
+    if not text:
+        return []
+    found = []
+    seen = set()
+    for pattern, action in FEATURE_SUGGESTIONS:
+        if re.search(pattern, text, re.IGNORECASE) and action["url"] not in seen:
+            seen.add(action["url"])
+            found.append(action)
+            if len(found) >= max_items:
+                break
+    return found
+
+
 def get_rule_based_response(message):
     message_lower = message.lower().strip()
     for pattern, responses in RESPONSE_PATTERNS:
