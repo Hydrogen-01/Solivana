@@ -497,6 +497,9 @@
               '<div><strong>Terms &amp; Care Notice:</strong> It is better to consult a doctor or specialist above.</div>' +
               '<label style="display:flex;gap:6px;align-items:flex-start;cursor:pointer;"><input type="checkbox" class="pop-ack-cb" style="margin-top:2px;"><span>I agree to the terms and conditions — I choose to stick with SOL and continue anyway.</span></label>' +
               '<button type="button" class="pop-ack-btn" disabled style="align-self:flex-start;padding:5px 11px;border-radius:999px;border:none;background:#4F6367;color:#fff;font-size:0.72rem;font-weight:600;cursor:pointer;opacity:0.45;">Continue anyway</button>';
+            input.disabled = true;
+            sendBtn.disabled = true;
+            input.placeholder = 'Accept notice above to continue…';
             const cb = ack.querySelector('.pop-ack-cb');
             const btn = ack.querySelector('.pop-ack-btn');
             cb.addEventListener('change', () => {
@@ -508,6 +511,9 @@
               try {
                 await fetch('/api/conversations/' + encodeURIComponent(data.conversation_id) + '/acknowledge-warning', { method: 'POST' });
               } catch (e) {}
+              input.disabled = false;
+              sendBtn.disabled = false;
+              input.placeholder = "Share what's on your mind...";
               ack.innerHTML = '<div style="color:#2F5D46;font-size:0.73rem;">Acknowledged. You can continue chatting with SOL.</div>';
               input.focus();
             });
@@ -532,7 +538,7 @@
         typing.remove();
         addMessage("I'm having trouble connecting right now. Please try again in a moment.", 'bot', false);
       } finally {
-        sendBtn.disabled = false;
+        if (!input.disabled) sendBtn.disabled = false;
       }
     }
 
@@ -556,6 +562,10 @@
     });
     popup.querySelector('#saathiResetBtn').addEventListener('click', async () => {
       try { await fetch('/chat/reset', { method: 'POST' }); } catch (e) {}
+      popupConvId = '';
+      input.disabled = false;
+      sendBtn.disabled = false;
+      input.placeholder = "Share what's on your mind...";
       msgsEl.innerHTML = '';
       addMessage("Chat cleared. Whenever you're ready, I'm here to listen.", 'bot', false);
     });

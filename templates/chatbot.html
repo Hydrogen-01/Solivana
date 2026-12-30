@@ -998,6 +998,9 @@
 
     async function startNewChat() {
       activeConvId = null;
+      chatInput.disabled = false;
+      sendBtn.disabled = false;
+      chatInput.placeholder = 'Ask SOL anything on your mind…';
       moveComposerTo('empty');
       renderHistory();
       chatInput.focus();
@@ -1133,6 +1136,9 @@
           '<div><strong>Important notice:</strong> For heavy or serious concerns, it is always better to take help from a qualified consultant or available doctor above.</div>' +
           '<label class="heavy-ack-label"><input type="checkbox" class="heavy-ack-cb"><span>I agree to the terms and conditions — I understand it would be better to consult a doctor or specialist, yet I am choosing to stick with SOL and continue anyway.</span></label>' +
           '<button type="button" class="heavy-ack-btn" disabled>Continue anyway</button>';
+        chatInput.disabled = true;
+        sendBtn.disabled = true;
+        chatInput.placeholder = 'Please accept the care notice above to continue chatting…';
         const cb = ackBox.querySelector('.heavy-ack-cb');
         const btn = ackBox.querySelector('.heavy-ack-btn');
         cb.addEventListener('change', () => { btn.disabled = !cb.checked; });
@@ -1141,6 +1147,9 @@
           try {
             await fetch('/api/conversations/' + encodeURIComponent(convId) + '/acknowledge-warning', { method: 'POST' });
           } catch (e) {}
+          chatInput.disabled = false;
+          sendBtn.disabled = false;
+          chatInput.placeholder = 'Ask SOL anything on your mind…';
           ackBox.innerHTML = '<div style="font-size:0.78rem;color:#2F5D46;"><i class="fa-solid fa-check-circle"></i> Acknowledged. You can continue chatting — support cards remain available anytime.</div>';
           chatInput.focus();
         });
@@ -1203,8 +1212,10 @@
         typingRow.remove();
         appendBubble('bot', "I'm having trouble connecting right now. Please try again in a moment.", false);
       } finally {
-        sendBtn.disabled = false;
-        chatInput.focus();
+        if (!chatInput.disabled) {
+          sendBtn.disabled = false;
+          chatInput.focus();
+        }
       }
     }
 
