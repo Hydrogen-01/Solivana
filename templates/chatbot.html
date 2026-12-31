@@ -752,8 +752,63 @@
         top: 0;
         bottom: 0;
         left: 0;
-        box-shadow: 10px 0 30px rgba(79, 99, 103, 0.18);
+        width: min(82vw, 290px);
+        min-width: min(82vw, 290px);
+        box-shadow: 10px 0 30px rgba(79, 99, 103, 0.22);
       }
+      .sidebar.collapsed {
+        width: 0;
+        min-width: 0;
+        transform: translateX(-100%);
+      }
+      .stage-topbar { padding: 10px 12px; gap: 6px; }
+      .stage-body { padding: 0 12px; }
+      .msg-bubble { max-width: 92%; font-size: 0.9rem; padding: 10px 13px; }
+      .support-cards-wrap { max-width: 94%; margin-left: 0; }
+      .empty-greeting { font-size: 1.75rem; margin-bottom: 18px; }
+      .composer-area { padding: 8px 0 12px; }
+    }
+    @media (max-width: 480px) {
+      .top-pill-btn { padding: 7px 10px; }
+      .top-pill-btn span { display: none; }
+      .model-pill { font-size: 0.72rem; padding: 5px 10px; }
+    }
+    .sol-nav-toast {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-left: 42px;
+      margin-top: -6px;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid rgba(122, 158, 159, 0.45);
+      box-shadow: 0 6px 18px rgba(79, 99, 103, 0.08);
+      font-size: 0.83rem;
+      color: var(--slate-deep);
+    }
+    .sol-nav-toast .nav-go {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--slate);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+    .sol-nav-toast .nav-cancel {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    @media (max-width: 768px) {
+      .sol-nav-toast { margin-left: 0; }
     }
   </style>
 </head>
@@ -965,7 +1020,13 @@
         actions.appendChild(delBtn);
         item.appendChild(actions);
 
-        item.addEventListener('click', () => openConversation(c.id));
+        item.addEventListener('click', () => {
+          openConversation(c.id);
+          if (window.innerWidth <= 768) {
+            sidebar.classList.add('collapsed');
+            openSidebarBtn.style.display = 'inline-flex';
+          }
+        });
         historyList.appendChild(item);
       });
     }
@@ -1178,6 +1239,46 @@
       stageBody.scrollTop = stageBody.scrollHeight;
     }
 
+    function appendNavigationPrompt(nav) {
+      if (!nav || !nav.url) return;
+      const box = document.createElement('div');
+      box.className = 'sol-nav-toast';
+      const label = nav.label || 'page';
+      const msg = document.createElement('span');
+      msg.innerHTML = '<i class="fa-solid fa-compass" style="color:#7A9E9F;margin-right:5px;"></i>Opening <strong></strong>…';
+      msg.querySelector('strong').textContent = label;
+
+      const openLink = document.createElement('a');
+      openLink.className = 'nav-go';
+      openLink.href = nav.url;
+      openLink.target = '_top';
+      openLink.textContent = 'Open now';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'nav-cancel';
+      cancelBtn.textContent = 'Cancel';
+
+      box.appendChild(msg);
+      box.appendChild(openLink);
+      box.appendChild(cancelBtn);
+      messagesWrap.appendChild(box);
+      stageBody.scrollTop = stageBody.scrollHeight;
+
+      let cancelled = false;
+      const timer = setTimeout(() => {
+        if (!cancelled) {
+          try { window.top.location.href = nav.url; } catch (e) { window.location.href = nav.url; }
+        }
+      }, 1200);
+      cancelBtn.addEventListener('click', () => {
+        cancelled = true;
+        clearTimeout(timer);
+        msg.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color:#84969A;margin-right:5px;"></i>Navigation cancelled.';
+        cancelBtn.remove();
+      });
+    }
+
     async function sendPrompt(text) {
       const message = (text || '').trim();
       if (!message) return;
@@ -1207,8 +1308,13 @@
         appendBubble('bot', data.response || "I'm here with you.", Boolean(data.is_crisis));
         if (data.is_crisis || data.is_serious) {
           appendSupportCards(data.helplines, data.specialists, Boolean(data.needs_warning_ack), data.conversation_id || activeConvId || '');
-        } else if (Array.isArray(data.suggestions) && data.suggestions.length) {
-          appendSuggestions(data.suggestions);
+        } else {
+          if (data.navigate && data.navigate.url) {
+            appendNavigationPrompt(data.navigate);
+          }
+          if (Array.isArray(data.suggestions) && data.suggestions.length) {
+            appendSuggestions(data.suggestions);
+          }
         }
         await loadConversations(document.getElementById('chatSearchInput').value.trim());
       } catch (err) {
@@ -1240,6 +1346,10 @@
       sidebar.classList.remove('collapsed');
       openSidebarBtn.style.display = 'none';
     });
+    if (window.innerWidth <= 768) {
+      sidebar.classList.add('collapsed');
+      openSidebarBtn.style.display = 'inline-flex';
+    }
     document.getElementById('newChatBtn').addEventListener('click', startNewChat);
     deleteCurrentBtn.addEventListener('click', () => {
       if (activeConvId) deleteChat(activeConvId);

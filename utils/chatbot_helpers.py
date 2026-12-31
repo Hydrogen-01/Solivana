@@ -459,6 +459,40 @@ FEATURE_SUGGESTIONS = [
 ]
 
 
+def detect_navigation_intent(message):
+    """Detect explicit commands like 'open sleep page', 'take me to doctors', 'go to journal'."""
+    text = (message or "").strip()
+    if not text:
+        return None
+    # Require an explicit navigation verb so casual mentions ('I cannot sleep') don't hijack the page
+    if not re.search(
+        r'\b(open|go\s+to|take\s+me\s+to|navigate\s+to|switch\s+to|show\s+me|bring\s+me\s+to|launch|visit)\b',
+        text,
+        re.IGNORECASE,
+    ):
+        return None
+
+    routes = [
+        (r'\b(home|homepage|home\s+page|dashboard|main\s+page|start\s+page)\b', {"label": "Wellness Home", "url": "/"}),
+        (r'\b(doctor|doctors|therapist|therapists|psychiatrist|psychiatrists|psychologist|counselor|counsellor|appointment|booking)\b', {"label": "Doctors & Psychologists", "url": "/doctors.html"}),
+        (r'\b(resource|resources|helpline|helplines|support\s+numbers|emergency\s+numbers)\b', {"label": "Resources & Helplines", "url": "/resources.html"}),
+        (r'\b(meditation|meditate|breathing\s+studio|breath\s+page)\b', {"label": "Meditation Studio", "url": "/meditation.html"}),
+        (r'\b(sleep|insomnia)\b', {"label": "Sleep Sanctuary", "url": "/sleep.html"}),
+        (r'\b(asmr|soundscape|soundscapes|ambient\s+audio)\b', {"label": "ASMR & Audio", "url": "/asmr.html"}),
+        (r'\b(journal|diary|notebook)\b', {"label": "Private Journal", "url": "/journal.html"}),
+        (r'\b(podcast|podcasts|episodes)\b', {"label": "Podcasts", "url": "/podcast.html"}),
+        (r'\b(library|ebook|ebooks|e-book|e-books|books)\b', {"label": "Reading Library", "url": "/ebook.html"}),
+        (r'\b(blog|blogs|story|stories|article|articles)\b', {"label": "Stories & Articles", "url": "/blog.html"}),
+        (r'\b(about|team\s+kintsugi|kintsugi)\b', {"label": "About Solivana", "url": "/about.html"}),
+        (r'\b(contact|inbox|support\s+form|feedback)\b', {"label": "Contact Us", "url": "/contact.html"}),
+        (r'\b(admin|admin\s+panel|admin\s+console|admin\s+dashboard)\b', {"label": "Admin Console", "url": "/admin", "admin_only": True}),
+    ]
+    for pattern, target in routes:
+        if re.search(pattern, text, re.IGNORECASE):
+            return dict(target)
+    return None
+
+
 def suggest_actions_for_message(message, max_items=3):
     text = (message or "").strip()
     if not text:

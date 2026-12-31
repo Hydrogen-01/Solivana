@@ -334,6 +334,31 @@
     }
     .saathi-send:hover { transform: scale(1.06); }
     .saathi-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    @media (max-width: 640px) {
+      .saathi-fab {
+        right: 14px;
+        bottom: 14px;
+        padding: 11px 16px;
+        font-size: 0.86rem;
+      }
+      .saathi-popup {
+        right: 12px;
+        left: 12px;
+        bottom: 74px;
+        width: auto;
+        max-width: none;
+        height: 72vh;
+        max-height: calc(100vh - 96px);
+        border-radius: 20px;
+      }
+      .saathi-fs-modal {
+        inset: 0;
+        border-radius: 0;
+        max-width: none;
+        max-height: 100vh;
+      }
+    }
   `;
   document.head.appendChild(style);
 
@@ -528,18 +553,51 @@
           }
           msgsEl.appendChild(box);
           msgsEl.scrollTop = msgsEl.scrollHeight;
-        } else if (Array.isArray(data.suggestions) && data.suggestions.length) {
-          const box = document.createElement('div');
-          box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%;';
-          data.suggestions.forEach(s => {
-            const a = document.createElement('a');
-            a.href = s.url || '/';
-            a.style.cssText = 'padding:5px 10px;border-radius:999px;background:#FFFFFF;border:1px solid rgba(79,99,103,0.22);color:#3B4D51;font-size:0.74rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;';
-            a.innerHTML = '<i class="fa-solid ' + (s.icon || 'fa-arrow-right') + '" style="color:#7A9E9F;"></i>' + (s.label || 'Open');
-            box.appendChild(a);
-          });
-          msgsEl.appendChild(box);
-          msgsEl.scrollTop = msgsEl.scrollHeight;
+        } else {
+          if (data.navigate && data.navigate.url) {
+            const navBox = document.createElement('div');
+            navBox.style.cssText = 'align-self:flex-start;max-width:92%;display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px 11px;border-radius:12px;background:#FFFFFF;border:1px solid rgba(122,158,159,0.45);font-size:0.78rem;color:#3B4D51;';
+            const msgSpan = document.createElement('span');
+            msgSpan.innerHTML = 'Opening <strong></strong>…';
+            msgSpan.querySelector('strong').textContent = data.navigate.label || 'page';
+            const goA = document.createElement('a');
+            goA.href = data.navigate.url;
+            goA.target = '_top';
+            goA.textContent = 'Open now';
+            goA.style.cssText = 'padding:4px 10px;border-radius:999px;background:#4F6367;color:#fff;text-decoration:none;font-weight:600;font-size:0.72rem;';
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.textContent = 'Cancel';
+            cancelBtn.style.cssText = 'padding:4px 9px;border-radius:999px;background:transparent;border:1px solid rgba(79,99,103,0.22);color:#5E7074;font-weight:600;font-size:0.72rem;cursor:pointer;';
+            navBox.appendChild(msgSpan);
+            navBox.appendChild(goA);
+            navBox.appendChild(cancelBtn);
+            msgsEl.appendChild(navBox);
+            msgsEl.scrollTop = msgsEl.scrollHeight;
+            let cancelled = false;
+            const navTimer = setTimeout(() => {
+              if (!cancelled) window.location.href = data.navigate.url;
+            }, 1200);
+            cancelBtn.addEventListener('click', () => {
+              cancelled = true;
+              clearTimeout(navTimer);
+              msgSpan.textContent = 'Navigation cancelled.';
+              cancelBtn.remove();
+            });
+          }
+          if (Array.isArray(data.suggestions) && data.suggestions.length) {
+            const box = document.createElement('div');
+            box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%;';
+            data.suggestions.forEach(s => {
+              const a = document.createElement('a');
+              a.href = s.url || '/';
+              a.style.cssText = 'padding:5px 10px;border-radius:999px;background:#FFFFFF;border:1px solid rgba(79,99,103,0.22);color:#3B4D51;font-size:0.74rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;';
+              a.innerHTML = '<i class="fa-solid ' + (s.icon || 'fa-arrow-right') + '" style="color:#7A9E9F;"></i>' + (s.label || 'Open');
+              box.appendChild(a);
+            });
+            msgsEl.appendChild(box);
+            msgsEl.scrollTop = msgsEl.scrollHeight;
+          }
         }
       } catch (err) {
         typing.remove();

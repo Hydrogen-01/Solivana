@@ -173,10 +173,71 @@
       background: #E07A5F !important;
     }
 
-    @media (max-width: 820px) {
-      .sv-pill-bar {
-        display: none;
-      }
+    .sv-burger {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(79, 99, 103, 0.16);
+      background: rgba(255, 255, 255, 0.85);
+      color: #3B4D51;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sv-mobile-drawer {
+      display: none;
+      position: sticky;
+      top: 67px;
+      z-index: 890;
+      padding: 12px 18px 16px;
+      background: rgba(242, 247, 244, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(79, 99, 103, 0.12);
+      box-shadow: 0 14px 32px rgba(79, 99, 103, 0.12);
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sv-mobile-drawer.open { display: flex; }
+    .sv-mobile-links {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .sv-mobile-links a {
+      padding: 9px 12px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #3B4D51;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(79, 99, 103, 0.10);
+    }
+    .sv-mobile-links a.active {
+      background: #4F6367;
+      color: #F7F9F7;
+      border-color: #4F6367;
+    }
+    .sv-mobile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(79, 99, 103, 0.10);
+    }
+
+    @media (max-width: 960px) {
+      .sv-pill-bar { display: none; }
+      .sv-burger { display: inline-flex; }
+    }
+    @media (max-width: 640px) {
+      .sv-shell-nav { padding: 12px 16px; }
+      .sv-actions { display: none; }
+      .sv-mobile-drawer { top: 61px; }
     }
   `;
   document.head.appendChild(style);
@@ -226,7 +287,24 @@
       </a>
       <nav class="sv-pill-bar" aria-label="Page Navigation">${pillLinksHtml}</nav>
       <div class="sv-actions">${backSolHtml}${rightHtml}</div>
+      <button type="button" class="sv-burger" aria-label="Toggle navigation menu" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
     `;
+
+    const drawer = document.createElement('div');
+    drawer.className = 'sv-mobile-drawer';
+    drawer.innerHTML = `
+      <div class="sv-mobile-links">${pillLinksHtml}</div>
+      <div class="sv-mobile-actions">${backSolHtml}${rightHtml}</div>
+    `;
+
+    const burger = nav.querySelector('.sv-burger');
+    burger.addEventListener('click', () => {
+      const open = drawer.classList.toggle('open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      burger.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+    });
 
     // Remove legacy navbar/header if present (only top-level ones)
     const legacyNav = document.querySelector('body > nav.navbar, body > header:not(.sv-shell-nav)');
@@ -235,6 +313,7 @@
     } else {
       document.body.prepend(nav);
     }
+    nav.insertAdjacentElement('afterend', drawer);
 
     // Show Admin Console switch button on EVERY inner page when logged in as admin
     if (!isChatbotPage) {
@@ -251,6 +330,16 @@
               adminLink.style.color = '#3B4D51';
               adminLink.innerHTML = '<i class="fa-solid fa-user-shield"></i> Admin';
               actions.prepend(adminLink);
+            }
+            const mActions = drawer.querySelector('.sv-mobile-actions');
+            if (mActions && !mActions.querySelector('.sv-btn-admin')) {
+              const mAdmin = document.createElement('a');
+              mAdmin.href = '/admin';
+              mAdmin.className = 'sv-btn-white sv-btn-admin';
+              mAdmin.style.background = 'rgba(79, 99, 103, 0.14)';
+              mAdmin.style.color = '#3B4D51';
+              mAdmin.innerHTML = '<i class="fa-solid fa-user-shield"></i> Admin';
+              mActions.prepend(mAdmin);
             }
           }
         })

@@ -16,14 +16,14 @@ document.addEventListener("DOMContentLoaded", () => {
   // Load unified floating pill navigation shell on all inner pages
   if (!window.__solivanaShellLoaded) {
     const shellScript = document.createElement("script");
-    shellScript.src = "/static/js/solivana-shell.js?v=11";
+    shellScript.src = "/static/js/solivana-shell.js?v=13";
     document.body.appendChild(shellScript);
   }
 
   // Load floating Saathi AI pop-up widget across portal pages
   if (!window.__saathiWidgetLoaded && !window.location.pathname.toLowerCase().includes("chatbot") && !window.location.pathname.toLowerCase().includes("login")) {
     const widgetScript = document.createElement("script");
-    widgetScript.src = "/static/js/saathi-widget.js?v=12";
+    widgetScript.src = "/static/js/saathi-widget.js?v=13";
     document.body.appendChild(widgetScript);
   }
 

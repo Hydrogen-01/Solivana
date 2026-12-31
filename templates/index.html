@@ -115,7 +115,80 @@
       background: rgba(79, 99, 103, 0.12);
       color: #3B4D51;
     }
-    @media (max-width: 960px) { .u-pill-bar { display: none; } }
+    .u-burger {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(79, 99, 103, 0.16);
+      background: rgba(255, 255, 255, 0.88);
+      color: #3B4D51;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .u-mobile-drawer {
+      display: none;
+      position: sticky;
+      top: 64px;
+      z-index: 890;
+      padding: 12px 18px 16px;
+      background: rgba(242, 247, 244, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(79, 99, 103, 0.12);
+      box-shadow: 0 14px 32px rgba(79, 99, 103, 0.12);
+      flex-direction: column;
+      gap: 10px;
+    }
+    .u-mobile-drawer.open { display: flex; }
+    .u-mobile-links {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .u-mobile-links a {
+      padding: 9px 12px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #3B4D51;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(79, 99, 103, 0.10);
+    }
+    .u-mobile-links a.active {
+      background: #4F6367;
+      color: #F7F9F7;
+      border-color: #4F6367;
+    }
+    .u-mobile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(79, 99, 103, 0.10);
+    }
+    @media (max-width: 960px) {
+      .u-pill-bar { display: none; }
+      .u-burger { display: inline-flex; }
+    }
+    @media (max-width: 640px) {
+      header.unified-nav { padding: 12px 16px !important; }
+      .u-actions { display: none; }
+      .u-mobile-drawer { top: 61px; }
+      .aura-hero { min-height: 68vh; padding: 28px 18px 28px; }
+      .hero-headline { font-size: clamp(2.5rem, 11vw, 3.6rem); }
+      .hero-bottom-row { padding-top: 32px; gap: 18px; }
+      .hero-side-stat { text-align: left; }
+      .home-body { padding: 36px 16px 64px; }
+      .g-search-bar { padding: 6px 8px 6px 14px; gap: 8px; }
+      .g-ask-btn { padding: 8px 12px; font-size: 0.78rem; }
+      .viz-card { padding: 18px 16px; border-radius: 20px; }
+      .qa-bar { padding: 20px 18px; border-radius: 20px; }
+    }
 
     .editorial-announcement {
       background: #4F6367;
@@ -608,7 +681,33 @@
       {% endif %}
       <a href="/switch-account" class="u-btn-white" title="Switch account or sign out"><i class="fa-solid fa-right-left" style="margin-right:5px;font-size:0.74rem;"></i> Switch Account</a>
     </div>
+    <button type="button" class="u-burger" id="homeBurgerBtn" aria-label="Toggle navigation menu" aria-expanded="false" onclick="toggleHomeMenu()">
+      <i class="fa-solid fa-bars"></i>
+    </button>
   </header>
+
+  <div class="u-mobile-drawer" id="homeMobileDrawer">
+    <div class="u-mobile-links">
+      <a href="/index.html" class="active">Home</a>
+      <a href="/doctors.html">Doctors</a>
+      <a href="/resources.html">Resources</a>
+      <a href="/meditation.html">Meditation</a>
+      <a href="/sleep.html">Sleep</a>
+      <a href="/asmr.html">ASMR</a>
+      <a href="/journal.html">Journal</a>
+      <a href="/podcast.html">Podcasts</a>
+      <a href="/ebook.html">Library</a>
+      <a href="/blog.html">Stories</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+    </div>
+    <div class="u-mobile-actions">
+      {% if is_admin %}
+        <a href="/admin" class="u-btn-white u-btn-admin"><i class="fa-solid fa-user-shield"></i> Admin</a>
+      {% endif %}
+      <a href="/switch-account" class="u-btn-white"><i class="fa-solid fa-right-left" style="margin-right:5px;font-size:0.74rem;"></i> Switch Account</a>
+    </div>
+  </div>
 
   <!-- SERENE AURA HERO -->
   <section class="aura-hero">
@@ -877,10 +976,18 @@
       }
     }
 
+    function toggleHomeMenu() {
+      const drawer = document.getElementById('homeMobileDrawer');
+      const btn = document.getElementById('homeBurgerBtn');
+      const open = drawer.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+    }
+
     renderDashboard();
     loadHomeFeed();
   </script>
-  <script src="/static/js/saathi-widget.js?v=12"></script>
-  <script src="script.js?v=12"></script>
+  <script src="/static/js/saathi-widget.js?v=13"></script>
+  <script src="script.js?v=13"></script>
 </body>
 </html>

@@ -50,9 +50,33 @@
       grid-template-columns: 262px 1fr;
       min-height: 100vh;
     }
+    .a-burger { display: none; }
+    .a-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(47, 62, 66, 0.42);
+      z-index: 98;
+    }
+    .a-backdrop.open { display: block; }
     @media (max-width: 900px) {
       .admin-shell { grid-template-columns: 1fr; }
-      .a-sidebar { display: none; }
+      .a-burger { display: inline-flex; }
+      .a-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(82vw, 276px);
+        z-index: 100;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        overflow-y: auto;
+        box-shadow: 10px 0 32px rgba(47, 62, 66, 0.28);
+      }
+      .a-sidebar.mobile-open { transform: translateX(0); }
+      .a-topbar { padding: 12px 14px; }
+      .a-content { padding: 18px 14px 48px; }
     }
 
     /* ================= LEFT CONSOLE SIDEBAR ================= */
@@ -372,6 +396,7 @@
   </style>
 </head>
 <body>
+  <div class="a-backdrop" id="adminBackdrop" onclick="toggleAdminSidebar(false)"></div>
   <div class="admin-shell">
     <!-- Left Console Sidebar -->
     <aside class="a-sidebar">
@@ -423,6 +448,9 @@
     <div class="a-main">
       <header class="a-topbar">
         <div class="top-left">
+          <button type="button" class="pill-btn a-burger" title="Menu" onclick="toggleAdminSidebar()">
+            <i class="fa-solid fa-bars"></i>
+          </button>
           <button type="button" class="pill-btn" title="Go back" onclick="if(document.referrer && document.referrer !== location.href){history.back();}else{location.href='/';}">
             <i class="fa-solid fa-arrow-left"></i>
           </button>
@@ -730,6 +758,15 @@
       box.className = 'alert-banner ' + (isError ? 'error' : 'success');
     }
 
+    function toggleAdminSidebar(force) {
+      const sb = document.querySelector('.a-sidebar');
+      const bd = document.getElementById('adminBackdrop');
+      if (!sb || !bd) return;
+      const shouldOpen = typeof force === 'boolean' ? force : !sb.classList.contains('mobile-open');
+      sb.classList.toggle('mobile-open', shouldOpen);
+      bd.classList.toggle('open', shouldOpen);
+    }
+
     function switchTab(name, btn) {
       document.querySelectorAll('.side-btn[data-tab]').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -738,6 +775,7 @@
       document.getElementById('topbarTitle').textContent = TAB_TITLES[name] || 'Admin Console';
       document.getElementById('adminAlert').className = 'alert-banner';
       if (history.replaceState) history.replaceState(null, '', '#' + name);
+      toggleAdminSidebar(false);
     }
 
     // Build Overview SVG Visualizations

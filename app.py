@@ -12,6 +12,7 @@ from utils.chatbot_helpers import (
     is_crisis_message,
     is_serious_message,
     suggest_actions_for_message,
+    detect_navigation_intent,
     load_env_file,
 )
 from utils.assessment_tools import start_assessment, process_answer
@@ -360,12 +361,11 @@ def auth_google_callback():
         if not email:
             return redirect('/login.html?oauth=failed')
 
-        if portal == 'admin':
-            existing_admin = get_admin_by_email(email)
-            if not existing_admin:
-                admin_id = f"ADM-{datetime.now().year}-{uuid.uuid4().hex[:4].upper()}"
-                register_admin(name, email, uuid.uuid4().hex, admin_id, 'Administrator', 'Student Counseling & Wellness')
-                existing_admin = get_admin_by_email(email) or {}
+        # Auto-detect existing account role first (keeps Member & Admin accounts distinct!)
+        existing_admin = get_admin_by_email(email)
+        existing_user = get_user_by_email(email)
+
+        if existing_admin and not existing_user:
             session['admin'] = {
                 'name': existing_admin.get('name', name),
                 'email': email,
@@ -378,18 +378,69 @@ def auth_google_callback():
             session.pop('user', None)
             return redirect('/admin')
 
-        existing = get_user_by_email(email)
-        if not existing:
-            member_id = 'SOL-G-' + uuid.uuid4().hex[:5].upper()
-            register_student(name, email, uuid.uuid4().hex, member_id, 'Google Account', 'Member')
-            existing = get_user_by_email(email) or {}
+        if existing_user and not existing_admin:
+            session['user'] = {
+                'name': existing_user.get('name', name),
+                'email': email,
+                'student_id': existing_user.get('student_id', ''),
+                'department': existing_user.get('department', 'Google Account'),
+                'year': existing_user.get('year', 'Member'),
+            }
+            _remember_account(session['user'], is_admin=False)
+            session.pop('admin', None)
+            return redirect('/')
 
+        # If email exists in BOTH legacy stores, respect portal clicked (or Admin if admin)
+        if existing_admin and existing_user:
+            if portal == 'admin':
+                session['admin'] = {
+                    'name': existing_admin.get('name', name),
+                    'email': email,
+                    'admin_id': existing_admin.get('admin_id', ''),
+                    'role_title': existing_admin.get('role_title', 'Administrator'),
+                    'department': existing_admin.get('department', 'Student Counseling & Wellness'),
+                    'is_admin': True,
+                }
+                _remember_account(session['admin'], is_admin=True)
+                session.pop('user', None)
+                return redirect('/admin')
+            session['user'] = {
+                'name': existing_user.get('name', name),
+                'email': email,
+                'student_id': existing_user.get('student_id', ''),
+                'department': existing_user.get('department', 'Google Account'),
+                'year': existing_user.get('year', 'Member'),
+            }
+            _remember_account(session['user'], is_admin=False)
+            session.pop('admin', None)
+            return redirect('/')
+
+        # Brand new account: create in the chosen store
+        if portal == 'admin':
+            admin_id = f"ADM-{datetime.now().year}-{uuid.uuid4().hex[:4].upper()}"
+            register_admin(name, email, uuid.uuid4().hex, admin_id, 'Administrator', 'Student Counseling & Wellness')
+            created_admin = get_admin_by_email(email) or {}
+            session['admin'] = {
+                'name': created_admin.get('name', name),
+                'email': email,
+                'admin_id': created_admin.get('admin_id', admin_id),
+                'role_title': created_admin.get('role_title', 'Administrator'),
+                'department': created_admin.get('department', 'Student Counseling & Wellness'),
+                'is_admin': True,
+            }
+            _remember_account(session['admin'], is_admin=True)
+            session.pop('user', None)
+            return redirect('/admin')
+
+        member_id = 'SOL-G-' + uuid.uuid4().hex[:5].upper()
+        register_student(name, email, uuid.uuid4().hex, member_id, 'Google Account', 'Member')
+        created_user = get_user_by_email(email) or {}
         session['user'] = {
-            'name': existing.get('name', name),
+            'name': created_user.get('name', name),
             'email': email,
-            'student_id': existing.get('student_id', ''),
-            'department': existing.get('department', 'Google Account'),
-            'year': existing.get('year', 'Member'),
+            'student_id': created_user.get('student_id', member_id),
+            'department': created_user.get('department', 'Google Account'),
+            'year': created_user.get('year', 'Member'),
         }
         _remember_account(session['user'], is_admin=False)
         session.pop('admin', None)
@@ -443,6 +494,9 @@ def api_register():
     if len(password) < 6:
         return jsonify({'success': False, 'message': 'Password must be at least 6 characters long.'})
 
+    if get_admin_by_email(email):
+        return jsonify({'success': False, 'message': 'This email is already registered as an Admin account. Please sign in via Admin Console.'})
+
     success, msg = register_student(name, email, password, student_id, department, year)
     if not success:
         return jsonify({'success': False, 'message': msg})
@@ -455,8 +509,10 @@ def api_register():
         'year': year,
     }
     session['user'] = user
+    _remember_account(user, is_admin=False)
+    session.pop('admin', None)
     session.pop('captcha', None)
-    return jsonify({'success': True, 'message': 'Student registration successful!', 'redirect': '/'})
+    return jsonify({'success': True, 'message': 'Registration successful!', 'redirect': '/'})
 
 
 # Admin login API
@@ -508,6 +564,9 @@ def api_admin_register():
 
     if len(password) < 6:
         return jsonify({'success': False, 'message': 'Password must be at least 6 characters long.'})
+
+    if get_user_by_email(email):
+        return jsonify({'success': False, 'message': 'This email is already registered as a Personal account. Please sign in via Personal Portal.'})
 
     success, msg = register_admin(name, email, password, admin_id, role_title, department)
     if not success:
@@ -1065,6 +1124,27 @@ def chat():
         result['conversation_id'] = conv_id
         result['conversation_title'] = conv_title
         return jsonify(result)
+
+    # Natural-language page navigation intent (never overrides crisis handling!)
+    nav_target = detect_navigation_intent(user_message)
+    if nav_target and nav_target.get('admin_only') and not session.get('admin'):
+        nav_target = None
+
+    if nav_target:
+        reply_text = f"Sure — taking you to **{nav_target['label']}** now."
+        conv_title = append_message(owner_email, conv_id, 'user', user_message) or conv_title
+        append_message(owner_email, conv_id, 'bot', reply_text)
+        _append_history(sid, user_message, reply_text)
+        return jsonify({
+            'response': reply_text,
+            'is_crisis': False,
+            'is_serious': False,
+            'needs_warning_ack': False,
+            'navigate': {'url': nav_target['url'], 'label': nav_target['label'], 'auto': True},
+            'meta': get_chat_status(),
+            'conversation_id': conv_id,
+            'conversation_title': conv_title,
+        })
 
     # Normal LLM / fallback response (attach psychiatrist & helpline cards on serious factors)
     increment_metric('total_chats')
